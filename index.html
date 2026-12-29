@@ -9,18 +9,27 @@
     .box { max-width: 420px; margin: 60px auto; background: #fff; padding: 24px; border-radius: 8px; border: 1px solid #d1d5db; }
     label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; }
     input { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px; }
-    button { margin-top: 14px; padding: 10px 14px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #fff; color: #1f2937; border-color: #cbd5e1; }
+    button { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1f2937; font-weight: 600; cursor: pointer; }
+    button.primary { background: #2563eb; color: #fff; border-color: #2563eb; margin-top: 14px; padding: 10px 14px; }
+    button.mini { padding: 4px 8px; font-size: 12px; }
     .error { color: #b91c1c; font-size: 13px; margin-top: 10px; min-height: 18px; }
     .hint { font-size: 12px; color: #6b7280; margin-top: 14px; }
     .hidden { display: none; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 14px 18px; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 18px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 14px 18px; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px; }
+    .kpi .num { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .card { background: #fff; border-radius: 8px; padding: 16px; border: 1px solid #d1d5db; }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eef2f7; }
-    .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-weight: 700; }
+    .bar-wrap { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .bar { height: 100%; background: #16a34a; width: 0%; transition: width 0.25s; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #eef2f7; gap: 8px; }
+    .actions { display: flex; align-items: center; gap: 6px; }
+    .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .ok { background: #dcfce7; color: #166534; }
     .ko { background: #fee2e2; color: #991b1b; }
     .flaky { background: #fef3c7; color: #92400e; }
+    .log { margin-top: 16px; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #374151; }
   </style>
 </head>
 <body>
@@ -36,7 +45,7 @@
       <label for="password">Mot de passe</label>
       <input id="password" name="password" type="password" placeholder="ex: Demo2026!" required />
 
-      <button id="login-btn" type="submit">Se connecter</button>
+      <button id="login-btn" class="primary" type="submit">Se connecter</button>
       <div id="login-error" class="error" role="alert"></div>
     </form>
     <div class="hint">Démo : <strong>agent.telecom</strong> / <strong>Demo2026!</strong></div>
@@ -45,34 +54,44 @@
   <!-- ÉCRAN 2 : PORTAIL BASIQUE -->
   <main id="app-view" class="hidden">
     <div class="topbar">
-      <div>
-        <strong>Portail Télécom</strong> — Connecté : <span id="user-badge"></span>
-      </div>
-      <button id="logout-btn" class="secondary" type="button">Déconnexion</button>
+      <div><strong>Portail Télécom</strong> — Connecté : <span id="user-badge"></span></div>
+      <button id="logout-btn" type="button">Déconnexion</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div>Services OK</div><div class="num" id="kpi-ok">0</div></div>
+      <div class="kpi"><div>Flaky</div><div class="num" id="kpi-flaky">0</div></div>
+      <div class="kpi"><div>KO</div><div class="num" id="kpi-ko">0</div></div>
+      <div class="kpi"><div>Statut MEP</div><div class="num" id="kpi-mep">NO-GO</div></div>
     </div>
 
     <div class="grid">
       <div class="card">
         <h2>Module 3 : Communs</h2>
-        <div class="item"><span>S3.1 Authentification</span><span class="tag" id="s31">OK</span></div>
-        <div class="item"><span>S3.2 Fiche abonné</span><span class="tag" id="s32">OK</span></div>
+        <div class="bar-wrap"><div class="bar" id="bar-communs"></div></div>
+        <div class="item"><span>S3.1 Authentification</span><div class="actions"><span class="tag ok" id="s31">OK</span><button class="mini" data-ping="S3.1">Ping</button></div></div>
+        <div class="item"><span>S3.2 Fiche abonné</span><div class="actions"><span class="tag ok" id="s32">OK</span><button class="mini" data-ping="S3.2">Ping</button></div></div>
       </div>
 
       <div class="card">
         <h2>Module 1 : Commandes</h2>
-        <div class="item"><span>S1.1 Souscription 5G</span><span class="tag" id="s11">OK</span></div>
-        <div class="item"><span>S1.2 Portabilité RIO</span><span class="tag flaky" id="s12">FLAKY</span></div>
-        <div class="item"><span>S1.3 Activation ligne (→ S2.4)</span><span class="tag ko" id="s13">KO</span></div>
+        <div class="bar-wrap"><div class="bar" id="bar-commandes"></div></div>
+        <div class="item"><span>S1.1 Souscription 5G</span><div class="actions"><span class="tag ok" id="s11">OK</span><button class="mini" data-ping="S1.1">Ping</button></div></div>
+        <div class="item"><span>S1.2 Portabilité RIO</span><div class="actions"><span class="tag flaky" id="s12">FLAKY</span><button class="mini" data-ping="S1.2">Ping</button></div></div>
+        <div class="item"><span>S1.3 Activation ligne (→ S2.4)</span><div class="actions"><span class="tag ko" id="s13">KO</span><button class="mini" data-ping="S1.3">Ping</button></div></div>
       </div>
 
       <div class="card">
         <h2>Module 2 : Facturation</h2>
-        <div class="item"><span>S2.1 Prorata facture</span><span class="tag" id="s21">OK</span></div>
-        <div class="item"><span>S2.2 PDF mensuel</span><span class="tag" id="s22">OK</span></div>
-        <div class="item"><span>S2.3 Prélèvement SEPA</span><span class="tag" id="s23">OK</span></div>
-        <div class="item"><span>S2.4 Solde &amp; impayés</span><span class="tag ko" id="s24">KO</span></div>
+        <div class="bar-wrap"><div class="bar" id="bar-facturation"></div></div>
+        <div class="item"><span>S2.1 Prorata facture</span><div class="actions"><span class="tag ok" id="s21">OK</span><button class="mini" data-ping="S2.1">Ping</button></div></div>
+        <div class="item"><span>S2.2 PDF mensuel</span><div class="actions"><span class="tag ok" id="s22">OK</span><button class="mini" data-ping="S2.2">Ping</button></div></div>
+        <div class="item"><span>S2.3 Prélèvement SEPA</span><div class="actions"><span class="tag ok" id="s23">OK</span><button class="mini" data-ping="S2.3">Ping</button></div></div>
+        <div class="item"><span>S2.4 Solde &amp; impayés</span><div class="actions"><span class="tag ko" id="s24">KO</span><button class="mini" data-ping="S2.4">Ping</button></div></div>
       </div>
     </div>
+
+    <div class="log" id="ping-log">Dernier contrôle : aucun ping effectué.</div>
   </main>
 
   <script>
@@ -81,6 +100,30 @@
     const form = document.getElementById('login-form');
     const errorEl = document.getElementById('login-error');
     const userBadge = document.getElementById('user-badge');
+    const pingLog = document.getElementById('ping-log');
+
+    const statuses = {
+      s31: 'OK', s32: 'OK',
+      s11: 'OK', s12: 'FLAKY', s13: 'KO',
+      s21: 'OK', s22: 'OK', s23: 'OK', s24: 'KO'
+    };
+
+    function refreshKPIs() {
+      const vals = Object.values(statuses);
+      const ok = vals.filter(v => v === 'OK').length;
+      const flaky = vals.filter(v => v === 'FLAKY').length;
+      const ko = vals.filter(v => v === 'KO').length;
+
+      document.getElementById('kpi-ok').textContent = ok;
+      document.getElementById('kpi-flaky').textContent = flaky;
+      document.getElementById('kpi-ko').textContent = ko;
+      document.getElementById('kpi-mep').textContent = ko > 0 ? 'NO-GO' : 'GO';
+
+      const pct = (ids) => Math.round((ids.filter(id => statuses[id] === 'OK').length / ids.length) * 100);
+      document.getElementById('bar-communs').style.width = pct(['s31', 's32']) + '%';
+      document.getElementById('bar-commandes').style.width = pct(['s11', 's12', 's13']) + '%';
+      document.getElementById('bar-facturation').style.width = pct(['s21', 's22', 's23', 's24']) + '%';
+    }
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -92,6 +135,7 @@
         userBadge.textContent = user;
         loginView.classList.add('hidden');
         appView.classList.remove('hidden');
+        refreshKPIs();
       } else {
         errorEl.textContent = 'Identifiant ou mot de passe invalide.';
       }
@@ -101,6 +145,16 @@
       appView.classList.add('hidden');
       loginView.classList.remove('hidden');
       form.reset();
+    });
+
+    document.querySelectorAll('[data-ping]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const svc = btn.dataset.ping;
+        const key = svc.toLowerCase().replace('.', '');
+        const st = statuses[key];
+        const heure = new Date().toLocaleTimeString('fr-FR');
+        pingLog.textContent = `Dernier contrôle : ${svc} → ${st} (${heure})`;
+      });
     });
   </script>
 </body>
