@@ -3,114 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portail Télécom – Démo E2E & Go/No-Go</title>
+  <title>Portail Télécom – Connexion &amp; Démo E2E</title>
   <style>
     body { font-family: Arial, sans-serif; margin: 24px; background: #f5f7fa; color: #1f2937; }
-    .controls { background: #fff; padding: 12px; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .box { max-width: 420px; margin: 60px auto; background: #fff; padding: 24px; border-radius: 8px; border: 1px solid #d1d5db; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; }
+    input { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    button { margin-top: 14px; padding: 10px 14px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #fff; color: #1f2937; border-color: #cbd5e1; }
+    .error { color: #b91c1c; font-size: 13px; margin-top: 10px; min-height: 18px; }
+    .hint { font-size: 12px; color: #6b7280; margin-top: 14px; }
+    .hidden { display: none; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 14px 18px; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
     .card { background: #fff; border-radius: 8px; padding: 16px; border: 1px solid #d1d5db; }
-    .service { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eef2f7; gap: 8px; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .ok { background: #dcfce7; color: #166534; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eef2f7; }
+    .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-weight: 700; }
     .ko { background: #fee2e2; color: #991b1b; }
     .flaky { background: #fef3c7; color: #92400e; }
-    button { cursor: pointer; padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; }
-    .banner { margin-top: 18px; padding: 14px; border-radius: 8px; font-weight: 700; }
-    .nogo { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .go { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
   </style>
 </head>
 <body>
-  <h1>Portail Télécom – Simulation MEP</h1>
-  <p>Dépendance clé : <strong>S1.3 Activation ligne</strong> dépend de <strong>S2.4 Solde &amp; impayés</strong>.</p>
 
-  <div class="controls">
-    <button id="mode-ok" data-testid="mode-ok">Phase 1 : Tout OK (Codegen)</button>
-    <button id="mode-incident" data-testid="mode-incident">Phase 3 : Injecter KO (S2.4) &amp; Flaky (S1.2)</button>
-    <button id="toggle-s24" data-testid="toggle-s24">Basculer S2.4</button>
-    <button id="toggle-s12" data-testid="toggle-s12">Basculer S1.2</button>
-  </div>
+  <!-- ÉCRAN 1 : CONNEXION -->
+  <section id="login-view" class="box">
+    <h1>Connexion Télécom</h1>
+    <p>Saisis tes identifiants pour accéder au portail.</p>
+    <form id="login-form">
+      <label for="username">Identifiant</label>
+      <input id="username" name="username" type="text" placeholder="ex: agent.telecom" required />
 
-  <div class="grid">
-    <div class="card" data-module="communs">
-      <h2>Module 3 : Communs</h2>
-      <div class="service" data-service="S3.1"><span>S3.1 Auth Agent</span><span class="badge ok" id="status-s31">OK</span></div>
-      <div class="service" data-service="S3.2"><span>S3.2 Fiche Abonné</span><span class="badge ok" id="status-s32">OK</span></div>
+      <label for="password">Mot de passe</label>
+      <input id="password" name="password" type="password" placeholder="ex: Demo2026!" required />
+
+      <button id="login-btn" type="submit">Se connecter</button>
+      <div id="login-error" class="error" role="alert"></div>
+    </form>
+    <div class="hint">Démo : <strong>agent.telecom</strong> / <strong>Demo2026!</strong></div>
+  </section>
+
+  <!-- ÉCRAN 2 : PORTAIL BASIQUE -->
+  <main id="app-view" class="hidden">
+    <div class="topbar">
+      <div>
+        <strong>Portail Télécom</strong> — Connecté : <span id="user-badge"></span>
+      </div>
+      <button id="logout-btn" class="secondary" type="button">Déconnexion</button>
     </div>
 
-    <div class="card" data-module="commandes">
-      <h2>Module 1 : Commandes clients</h2>
-      <div class="service" data-service="S1.1"><span>S1.1 Souscription 5G</span><span class="badge ok" id="status-s11">OK</span></div>
-      <div class="service" data-service="S1.2"><span>S1.2 Portabilité RIO</span><span class="badge ok" id="status-s12">OK</span></div>
-      <div class="service" data-service="S1.3"><span>S1.3 Activation ligne (→ S2.4)</span><span class="badge ok" id="status-s13">OK</span></div>
-    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>Module 3 : Communs</h2>
+        <div class="item"><span>S3.1 Authentification</span><span class="tag" id="s31">OK</span></div>
+        <div class="item"><span>S3.2 Fiche abonné</span><span class="tag" id="s32">OK</span></div>
+      </div>
 
-    <div class="card" data-module="facturation">
-      <h2>Module 2 : Facturation</h2>
-      <div class="service" data-service="S2.1"><span>S2.1 Prorata facture</span><span class="badge ok" id="status-s21">OK</span></div>
-      <div class="service" data-service="S2.2"><span>S2.2 PDF mensuel</span><span class="badge ok" id="status-s22">OK</span></div>
-      <div class="service" data-service="S2.3"><span>S2.3 Prélèvement SEPA</span><span class="badge ok" id="status-s23">OK</span></div>
-      <div class="service" data-service="S2.4"><span>S2.4 Solde &amp; impayés</span><span class="badge ok" id="status-s24">OK</span></div>
-    </div>
-  </div>
+      <div class="card">
+        <h2>Module 1 : Commandes</h2>
+        <div class="item"><span>S1.1 Souscription 5G</span><span class="tag" id="s11">OK</span></div>
+        <div class="item"><span>S1.2 Portabilité RIO</span><span class="tag flaky" id="s12">FLAKY</span></div>
+        <div class="item"><span>S1.3 Activation ligne (→ S2.4)</span><span class="tag ko" id="s13">KO</span></div>
+      </div>
 
-  <div id="decision" class="banner go" data-testid="decision">DÉCISION MEP : GO</div>
+      <div class="card">
+        <h2>Module 2 : Facturation</h2>
+        <div class="item"><span>S2.1 Prorata facture</span><span class="tag" id="s21">OK</span></div>
+        <div class="item"><span>S2.2 PDF mensuel</span><span class="tag" id="s22">OK</span></div>
+        <div class="item"><span>S2.3 Prélèvement SEPA</span><span class="tag" id="s23">OK</span></div>
+        <div class="item"><span>S2.4 Solde &amp; impayés</span><span class="tag ko" id="s24">KO</span></div>
+      </div>
+    </div>
+  </main>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const initialIncident = params.get('mode') === 'incident';
-    const state = {
-      s24: initialIncident ? 'KO' : 'OK',
-      s12: initialIncident ? 'FLAKY' : 'OK'
-    };
-    let s12Attempts = 0;
+    const loginView = document.getElementById('login-view');
+    const appView = document.getElementById('app-view');
+    const form = document.getElementById('login-form');
+    const errorEl = document.getElementById('login-error');
+    const userBadge = document.getElementById('user-badge');
 
-    function setBadge(id, status, label = status) {
-      const el = document.getElementById(id);
-      el.textContent = label;
-      el.className = 'badge ' + (status === 'OK' ? 'ok' : status === 'KO' ? 'ko' : 'flaky');
-    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value;
 
-    function render() {
-      setBadge('status-s24', state.s24);
-      const s13 = state.s24 === 'OK' ? 'OK' : 'KO';
-      setBadge('status-s13', s13);
-
-      if (state.s12 === 'FLAKY') {
-        s12Attempts += 1;
-        const displayed = s12Attempts % 2 === 1 ? 'KO' : 'OK';
-        setBadge('status-s12', 'FLAKY', `FLAKY (${displayed})`);
+      if (user === 'agent.telecom' && pass === 'Demo2026!') {
+        errorEl.textContent = '';
+        userBadge.textContent = user;
+        loginView.classList.add('hidden');
+        appView.classList.remove('hidden');
       } else {
-        setBadge('status-s12', 'OK');
+        errorEl.textContent = 'Identifiant ou mot de passe invalide.';
       }
-
-      const banner = document.getElementById('decision');
-      if (state.s24 === 'KO') {
-        banner.className = 'banner nogo';
-        banner.textContent = 'DÉCISION MEP : NO-GO (S2.4 KO → impact S1.3)';
-      } else if (state.s12 === 'FLAKY') {
-        banner.className = 'banner go';
-        banner.textContent = 'DÉCISION MEP : GO SOUS RÉSERVE (warning flaky sur S1.2)';
-      } else {
-        banner.className = 'banner go';
-        banner.textContent = 'DÉCISION MEP : GO';
-      }
-    }
-
-    document.getElementById('mode-ok').addEventListener('click', () => {
-      state.s24 = 'OK'; state.s12 = 'OK'; s12Attempts = 0; render();
-    });
-    document.getElementById('mode-incident').addEventListener('click', () => {
-      state.s24 = 'KO'; state.s12 = 'FLAKY'; s12Attempts = 0; render();
-    });
-    document.getElementById('toggle-s24').addEventListener('click', () => {
-      state.s24 = state.s24 === 'KO' ? 'OK' : 'KO'; render();
-    });
-    document.getElementById('toggle-s12').addEventListener('click', () => {
-      state.s12 = state.s12 === 'FLAKY' ? 'OK' : 'FLAKY'; s12Attempts = 0; render();
     });
 
-    render();
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      appView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      form.reset();
+    });
   </script>
 </body>
 </html>
