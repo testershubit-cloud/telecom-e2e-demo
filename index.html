@@ -3,141 +3,188 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portail Télécom – Connexion &amp; Démo E2E</title>
+  <title>CRM Télécom – Portail Agent</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 24px; background: #f5f7fa; color: #1f2937; }
-    .box { max-width: 420px; margin: 60px auto; background: #fff; padding: 24px; border-radius: 8px; border: 1px solid #d1d5db; }
-    label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; }
-    input { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px; }
-    button { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1f2937; font-weight: 600; cursor: pointer; }
-    button.primary { background: #2563eb; color: #fff; border-color: #2563eb; margin-top: 14px; padding: 10px 14px; }
-    button.mini { padding: 4px 8px; font-size: 12px; }
-    .error { color: #b91c1c; font-size: 13px; margin-top: 10px; min-height: 18px; }
-    .hint { font-size: 12px; color: #6b7280; margin-top: 14px; }
+    body { font-family: Arial, sans-serif; margin: 24px; background: #f4f6f9; color: #1f2937; }
     .hidden { display: none; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 14px 18px; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
-    .kpis { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px; }
-    .kpi .num { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .login-box { max-width: 400px; margin: 60px auto; background: #fff; padding: 24px; border-radius: 8px; border: 1px solid #d1d5db; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 14px 18px; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 16px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font-weight: 600; color: #374151; }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .card { background: #fff; border-radius: 8px; padding: 16px; border: 1px solid #d1d5db; }
-    .bar-wrap { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
-    .bar { height: 100%; background: #16a34a; width: 0%; transition: width 0.25s; }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #eef2f7; gap: 8px; }
-    .actions { display: flex; align-items: center; gap: 6px; }
-    .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .card { background: #fff; padding: 18px; border-radius: 8px; border: 1px solid #d1d5db; }
+    .card h3 { margin-top: 0; font-size: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
+    input, select { width: 100%; box-sizing: border-box; padding: 9px; margin-top: 5px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    button.action { margin-top: 12px; padding: 9px 14px; border: none; border-radius: 6px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+    button.logout { padding: 7px 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; }
+    .result { margin-top: 12px; padding: 10px; border-radius: 6px; font-size: 13px; font-weight: 600; min-height: 18px; }
     .ok { background: #dcfce7; color: #166534; }
     .ko { background: #fee2e2; color: #991b1b; }
-    .flaky { background: #fef3c7; color: #92400e; }
-    .log { margin-top: 16px; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #374151; }
+    .warn { background: #fef3c7; color: #92400e; }
+    .hint { font-size: 12px; color: #6b7280; margin-top: 12px; }
   </style>
 </head>
 <body>
 
-  <!-- ÉCRAN 1 : CONNEXION -->
-  <section id="login-view" class="box">
-    <h1>Connexion Télécom</h1>
-    <p>Saisis tes identifiants pour accéder au portail.</p>
+  <!-- ÉCRAN 1 : CONNEXION (S3.1) -->
+  <section id="login-view" class="login-box">
+    <h1>CRM Télécom</h1>
+    <p>Connexion à l'espace conseiller</p>
     <form id="login-form">
       <label for="username">Identifiant</label>
-      <input id="username" name="username" type="text" placeholder="ex: agent.telecom" required />
+      <input id="username" type="text" placeholder="agent.telecom" required />
 
       <label for="password">Mot de passe</label>
-      <input id="password" name="password" type="password" placeholder="ex: Demo2026!" required />
+      <input id="password" type="password" placeholder="Demo2026!" required />
 
-      <button id="login-btn" class="primary" type="submit">Se connecter</button>
-      <div id="login-error" class="error" role="alert"></div>
+      <button id="login-btn" class="action" type="submit">Se connecter</button>
+      <div id="login-error" class="result" role="alert"></div>
     </form>
-    <div class="hint">Démo : <strong>agent.telecom</strong> / <strong>Demo2026!</strong></div>
+    <div class="hint">Accès démo : <strong>agent.telecom</strong> / <strong>Demo2026!</strong></div>
   </section>
 
-  <!-- ÉCRAN 2 : PORTAIL BASIQUE -->
+  <!-- ÉCRAN 2 : PORTAIL MÉTIER -->
   <main id="app-view" class="hidden">
     <div class="topbar">
-      <div><strong>Portail Télécom</strong> — Connecté : <span id="user-badge"></span></div>
-      <button id="logout-btn" type="button">Déconnexion</button>
+      <div><strong>CRM Télécom</strong> — Connecté : <span id="user-badge"></span></div>
+      <button id="logout-btn" class="logout" type="button">Déconnexion</button>
     </div>
 
-    <div class="kpis">
-      <div class="kpi"><div>Services OK</div><div class="num" id="kpi-ok">0</div></div>
-      <div class="kpi"><div>Flaky</div><div class="num" id="kpi-flaky">0</div></div>
-      <div class="kpi"><div>KO</div><div class="num" id="kpi-ko">0</div></div>
-      <div class="kpi"><div>Statut MEP</div><div class="num" id="kpi-mep">NO-GO</div></div>
-    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="communs" type="button">Module 3 : Communs</button>
+      <button class="tab-btn" data-tab="commandes" type="button">Module 1 : Commandes</button>
+      <button class="tab-btn" data-tab="facturation" type="button">Module 2 : Facturation</button>
+    </nav>
 
-    <div class="grid">
+    <!-- MODULE 3 : COMMUNS -->
+    <section id="tab-communs" class="grid">
       <div class="card">
-        <h2>Module 3 : Communs</h2>
-        <div class="bar-wrap"><div class="bar" id="bar-communs"></div></div>
-        <div class="item"><span>S3.1 Authentification</span><div class="actions"><span class="tag ok" id="s31">OK</span><button class="mini" data-ping="S3.1">Ping</button></div></div>
-        <div class="item"><span>S3.2 Fiche abonné</span><div class="actions"><span class="tag ok" id="s32">OK</span><button class="mini" data-ping="S3.2">Ping</button></div></div>
+        <h3>S3.1 – Session Conseiller</h3>
+        <p>Utilisateur authentifié et habilité sur le portail.</p>
+        <div id="res-s31" class="result ok">Session active : agent.telecom</div>
       </div>
 
       <div class="card">
-        <h2>Module 1 : Commandes</h2>
-        <div class="bar-wrap"><div class="bar" id="bar-commandes"></div></div>
-        <div class="item"><span>S1.1 Souscription 5G</span><div class="actions"><span class="tag ok" id="s11">OK</span><button class="mini" data-ping="S1.1">Ping</button></div></div>
-        <div class="item"><span>S1.2 Portabilité RIO</span><div class="actions"><span class="tag flaky" id="s12">FLAKY</span><button class="mini" data-ping="S1.2">Ping</button></div></div>
-        <div class="item"><span>S1.3 Activation ligne (→ S2.4)</span><div class="actions"><span class="tag ko" id="s13">KO</span><button class="mini" data-ping="S1.3">Ping</button></div></div>
+        <h3>S3.2 – Recherche Fiche Client</h3>
+        <label for="msisdn">Numéro mobile (MSISDN)</label>
+        <input id="msisdn" type="text" placeholder="ex: 0612345678" />
+        <button id="btn-s32" class="action" type="button">Rechercher client</button>
+        <div id="res-s32" class="result"></div>
+      </div>
+    </section>
+
+    <!-- MODULE 1 : COMMANDES -->
+    <section id="tab-commandes" class="grid hidden">
+      <div class="card">
+        <h3>S1.1 – Nouvelle Souscription</h3>
+        <label for="offre">Offre mobile</label>
+        <select id="offre">
+          <option value="Forfait 5G 100Go">Forfait 5G 100Go (25 €/mois)</option>
+          <option value="Forfait Fibre Pro">Forfait Fibre Pro (45 €/mois)</option>
+        </select>
+        <label for="client-nom">Nom du client</label>
+        <input id="client-nom" type="text" placeholder="ex: Karim Benali" />
+        <button id="btn-s11" class="action" type="button">Valider commande</button>
+        <div id="res-s11" class="result"></div>
       </div>
 
       <div class="card">
-        <h2>Module 2 : Facturation</h2>
-        <div class="bar-wrap"><div class="bar" id="bar-facturation"></div></div>
-        <div class="item"><span>S2.1 Prorata facture</span><div class="actions"><span class="tag ok" id="s21">OK</span><button class="mini" data-ping="S2.1">Ping</button></div></div>
-        <div class="item"><span>S2.2 PDF mensuel</span><div class="actions"><span class="tag ok" id="s22">OK</span><button class="mini" data-ping="S2.2">Ping</button></div></div>
-        <div class="item"><span>S2.3 Prélèvement SEPA</span><div class="actions"><span class="tag ok" id="s23">OK</span><button class="mini" data-ping="S2.3">Ping</button></div></div>
-        <div class="item"><span>S2.4 Solde &amp; impayés</span><div class="actions"><span class="tag ko" id="s24">KO</span><button class="mini" data-ping="S2.4">Ping</button></div></div>
+        <h3>S1.2 – Portabilité Numéro (RIO)</h3>
+        <label for="code-rio">Code RIO</label>
+        <input id="code-rio" type="text" placeholder="ex: RIO123456" />
+        <button id="btn-s12" class="action" type="button">Lancer portabilité</button>
+        <div id="res-s12" class="result"></div>
       </div>
-    </div>
 
-    <div class="log" id="ping-log">Dernier contrôle : aucun ping effectué.</div>
+      <div class="card">
+        <h3>S1.3 – Activation Ligne (dépend de S2.4)</h3>
+        <label for="num-sim">Numéro de carte SIM</label>
+        <input id="num-sim" type="text" placeholder="ex: SIM-9988" />
+        <button id="btn-s13" class="action" type="button">Activer la ligne</button>
+        <div id="res-s13" class="result"></div>
+      </div>
+    </section>
+
+    <!-- MODULE 2 : FACTURATION -->
+    <section id="tab-facturation" class="grid hidden">
+      <div class="card">
+        <h3>S2.1 – Calcul Prorata Facture</h3>
+        <label for="nb-jours">Nombre de jours consommés</label>
+        <input id="nb-jours" type="number" placeholder="ex: 15" />
+        <button id="btn-s21" class="action" type="button">Calculer montant</button>
+        <div id="res-s21" class="result"></div>
+      </div>
+
+      <div class="card">
+        <h3>S2.2 – Édition Facture Mensuelle</h3>
+        <label for="mois-facture">Période</label>
+        <select id="mois-facture">
+          <option value="Décembre 2026">Décembre 2026</option>
+          <option value="Novembre 2026">Novembre 2026</option>
+        </select>
+        <button id="btn-s22" class="action" type="button">Générer facture</button>
+        <div id="res-s22" class="result"></div>
+      </div>
+
+      <div class="card">
+        <h3>S2.3 – Encaissement Paiement</h3>
+        <label for="montant-paiement">Montant réglé (€)</label>
+        <input id="montant-paiement" type="number" placeholder="ex: 25" />
+        <button id="btn-s23" class="action" type="button">Encaisser paiement</button>
+        <div id="res-s23" class="result"></div>
+      </div>
+
+      <div class="card">
+        <h3>S2.4 – Contrôle Solde &amp; Impayés</h3>
+        <label for="ref-client">Référence client</label>
+        <input id="ref-client" type="text" placeholder="ex: CLI-100" />
+        <button id="btn-s24" class="action" type="button">Vérifier solde</button>
+        <div id="res-s24" class="result"></div>
+      </div>
+    </section>
   </main>
 
   <script>
+    // =====================================================================
+    // ZONE TEST LEAD (PHASE 3) : passer à true pour injecter les anomalies
+    // =====================================================================
+    const CONFIG_MEP = {
+      bugFacturationS24: false,   // true = S2.4 KO (Erreur 503) -> bloque aussi S1.3 !
+      flakyPortabiliteS12: false  // true = S1.2 instable (échoue ~1 fois sur 2)
+    };
+
+    const setMsg = (id, text, type) => {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'result ' + type;
+    };
+
+    // Fonction partagée par S2.4 et S1.3 (matérialise la dépendance métier)
+    function verifierServiceImpayesS24() {
+      if (CONFIG_MEP.bugFacturationS24) {
+        return { ok: false, msg: 'Erreur 503 : Service Contrôle Impayés (S2.4) indisponible' };
+      }
+      return { ok: true, msg: 'Solde conforme : aucun impayé' };
+    }
+
+    // Connexion / Déconnexion
     const loginView = document.getElementById('login-view');
     const appView = document.getElementById('app-view');
     const form = document.getElementById('login-form');
-    const errorEl = document.getElementById('login-error');
-    const userBadge = document.getElementById('user-badge');
-    const pingLog = document.getElementById('ping-log');
-
-    const statuses = {
-      s31: 'OK', s32: 'OK',
-      s11: 'OK', s12: 'FLAKY', s13: 'KO',
-      s21: 'OK', s22: 'OK', s23: 'OK', s24: 'KO'
-    };
-
-    function refreshKPIs() {
-      const vals = Object.values(statuses);
-      const ok = vals.filter(v => v === 'OK').length;
-      const flaky = vals.filter(v => v === 'FLAKY').length;
-      const ko = vals.filter(v => v === 'KO').length;
-
-      document.getElementById('kpi-ok').textContent = ok;
-      document.getElementById('kpi-flaky').textContent = flaky;
-      document.getElementById('kpi-ko').textContent = ko;
-      document.getElementById('kpi-mep').textContent = ko > 0 ? 'NO-GO' : 'GO';
-
-      const pct = (ids) => Math.round((ids.filter(id => statuses[id] === 'OK').length / ids.length) * 100);
-      document.getElementById('bar-communs').style.width = pct(['s31', 's32']) + '%';
-      document.getElementById('bar-commandes').style.width = pct(['s11', 's12', 's13']) + '%';
-      document.getElementById('bar-facturation').style.width = pct(['s21', 's22', 's23', 's24']) + '%';
-    }
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const user = document.getElementById('username').value.trim();
       const pass = document.getElementById('password').value;
-
       if (user === 'agent.telecom' && pass === 'Demo2026!') {
-        errorEl.textContent = '';
-        userBadge.textContent = user;
+        document.getElementById('user-badge').textContent = user;
         loginView.classList.add('hidden');
         appView.classList.remove('hidden');
-        refreshKPIs();
+        setMsg('login-error', '', '');
       } else {
-        errorEl.textContent = 'Identifiant ou mot de passe invalide.';
+        setMsg('login-error', 'Identifiant ou mot de passe invalide.', 'ko');
       }
     });
 
@@ -147,14 +194,80 @@
       form.reset();
     });
 
-    document.querySelectorAll('[data-ping]').forEach((btn) => {
+    // Navigation par onglets
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const svc = btn.dataset.ping;
-        const key = svc.toLowerCase().replace('.', '');
-        const st = statuses[key];
-        const heure = new Date().toLocaleTimeString('fr-FR');
-        pingLog.textContent = `Dernier contrôle : ${svc} → ${st} (${heure})`;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['communs', 'commandes', 'facturation'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
+        });
       });
+    });
+
+    // S3.2 : Recherche client
+    document.getElementById('btn-s32').addEventListener('click', () => {
+      const num = document.getElementById('msisdn').value.trim();
+      if (!num) return setMsg('res-s32', 'Veuillez saisir un numéro mobile.', 'ko');
+      setMsg('res-s32', `Client trouvé : Karim Benali (${num})`, 'ok');
+    });
+
+    // S1.1 : Souscription
+    document.getElementById('btn-s11').addEventListener('click', () => {
+      const offre = document.getElementById('offre').value;
+      const nom = document.getElementById('client-nom').value.trim();
+      if (!nom) return setMsg('res-s11', 'Veuillez saisir le nom du client.', 'ko');
+      setMsg('res-s11', `Commande validée : ${offre} pour ${nom}`, 'ok');
+    });
+
+    // S1.2 : Portabilité RIO (Flaky en Phase 3)
+    document.getElementById('btn-s12').addEventListener('click', () => {
+      const rio = document.getElementById('code-rio').value.trim();
+      if (!rio) return setMsg('res-s12', 'Veuillez saisir un code RIO.', 'ko');
+      if (CONFIG_MEP.flakyPortabiliteS12 && Math.random() < 0.5) {
+        return setMsg('res-s12', 'Warning : délai opérateur dépassé, veuillez réessayer.', 'warn');
+      }
+      setMsg('res-s12', `Portabilité validée pour ${rio}`, 'ok');
+    });
+
+    // S1.3 : Activation ligne (dépend de S2.4)
+    document.getElementById('btn-s13').addEventListener('click', () => {
+      const sim = document.getElementById('num-sim').value.trim();
+      if (!sim) return setMsg('res-s13', 'Veuillez saisir un numéro de SIM.', 'ko');
+      const checkS24 = verifierServiceImpayesS24();
+      if (!checkS24.ok) {
+        return setMsg('res-s13', `Échec activation (${sim}) : dépendance S2.4 en erreur`, 'ko');
+      }
+      setMsg('res-s13', `Ligne activée (${sim}) — Contrôle facturation OK`, 'ok');
+    });
+
+    // S2.1 : Calcul prorata (1 € / jour pour rester simple)
+    document.getElementById('btn-s21').addEventListener('click', () => {
+      const jours = Number(document.getElementById('nb-jours').value);
+      if (!jours || jours <= 0) return setMsg('res-s21', 'Nombre de jours invalide.', 'ko');
+      setMsg('res-s21', `Montant calculé : ${jours} €`, 'ok');
+    });
+
+    // S2.2 : Édition facture
+    document.getElementById('btn-s22').addEventListener('click', () => {
+      const mois = document.getElementById('mois-facture').value;
+      setMsg('res-s22', `Facture ${mois} générée (PDF prêt)`, 'ok');
+    });
+
+    // S2.3 : Encaissement paiement
+    document.getElementById('btn-s23').addEventListener('click', () => {
+      const montant = Number(document.getElementById('montant-paiement').value);
+      if (!montant || montant <= 0) return setMsg('res-s23', 'Montant invalide.', 'ko');
+      setMsg('res-s23', `Paiement de ${montant} € enregistré`, 'ok');
+    });
+
+    // S2.4 : Contrôle solde & impayés (service pivot)
+    document.getElementById('btn-s24').addEventListener('click', () => {
+      const ref = document.getElementById('ref-client').value.trim();
+      if (!ref) return setMsg('res-s24', 'Veuillez saisir une référence client.', 'ko');
+      const check = verifierServiceImpayesS24();
+      if (!check.ok) return setMsg('res-s24', check.msg, 'ko');
+      setMsg('res-s24', `${check.msg} (${ref})`, 'ok');
     });
   </script>
 </body>
