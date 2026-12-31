@@ -35,7 +35,7 @@
     .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
 
-    /* Encart d'exigence en haut de chaque IHM */
+    /* Annotations */
     .req-box {
       background: var(--req-bg);
       border-left: 4px solid var(--req-border);
@@ -67,6 +67,13 @@
     .feedback { margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
     table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+
+    /* Admin toggles */
+    .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+    .yn-group { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .yn-btn { border: 0; background: #fff; color: var(--text); padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .yn-btn.active-yes { background: var(--primary); color: #fff; }
+    .yn-btn.active-no { background: #334155; color: #fff; }
   </style>
 </head>
 <body>
@@ -77,7 +84,7 @@
       <h1>Nexus Telecom</h1>
       <p class="muted">Authentification conseiller — Démo E2E Test Lead</p>
 
-      <div class="req-box" data-req="S3.1">
+      <div class="req-box" data-annotation data-req="S3.1">
         <strong>Exigence S3.1 · Authentification</strong>
         <div>Connexion avec un compte conseiller valide.</div>
         <div class="req-meta">
@@ -121,6 +128,8 @@
       <button class="nav-btn" data-route="s21">S2.1 Prorata</button>
       <button class="nav-btn" data-route="s22">S2.2 Édition facture</button>
       <button class="nav-btn" data-route="s23">S2.3 Encaissement</button>
+      <div class="nav-section">Gouvernance</div>
+      <button class="nav-btn" data-route="admin">Admin</button>
       <div style="margin-top:auto">
         <button id="btn-logout" class="nav-btn">Déconnexion</button>
       </div>
@@ -134,14 +143,76 @@
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span class="badge warn" id="mep-pill">MEP : À VÉRIFIER</span>
-          <button class="btn ghost sm" id="btn-toggle-incident">Simuler panne S2.4</button>
-          <button class="btn ghost sm" id="btn-toggle-flaky">Simuler flaky S1.2</button>
+          <button class="btn ghost sm" data-route="admin">Ouvrir Admin</button>
         </div>
       </div>
 
+      <!-- ÉCRAN ADMIN -->
+      <section id="route-admin" class="panel hidden" data-testid="admin-panel">
+        <h2 style="margin-top:0">Administration — Affichage &amp; injection d'erreurs</h2>
+        <p class="muted">Les réglages sont enregistrés dans <code>localStorage</code> et s'appliquent immédiatement aux écrans métier.</p>
+
+        <div class="admin-row">
+          <div>
+            <strong>Afficher les annotations dans l'IHM</strong>
+            <div class="muted" style="margin:0">Exigences, codes d'erreur et tags (@smoke, @critique, etc.).</div>
+          </div>
+          <div class="yn-group" data-setting="showAnnotations">
+            <button type="button" class="yn-btn" data-val="true">Oui</button>
+            <button type="button" class="yn-btn" data-val="false">Non</button>
+          </div>
+        </div>
+
+        <div class="admin-row">
+          <div>
+            <strong>S2.4 — Simuler flaky (instabilité 1 essai / 2)</strong>
+            <div class="muted" style="margin:0">Active un warning temporaire sur le contrôle solde &amp; impayés.</div>
+          </div>
+          <div class="yn-group" data-setting="flakyS24">
+            <button type="button" class="yn-btn" data-val="true">Oui</button>
+            <button type="button" class="yn-btn" data-val="false">Non</button>
+          </div>
+        </div>
+
+        <div class="admin-row">
+          <div>
+            <strong>S2.4 — Simuler panne KO (ERR_503_S24)</strong>
+            <div class="muted" style="margin:0">Bloque S2.4 et provoque l'impact ricochet sur S1.3.</div>
+          </div>
+          <div class="yn-group" data-setting="incidentS24">
+            <button type="button" class="yn-btn" data-val="true">Oui</button>
+            <button type="button" class="yn-btn" data-val="false">Non</button>
+          </div>
+        </div>
+
+        <div class="admin-row">
+          <div>
+            <strong>S2.2 — Simuler KO : ERR_PERIODE_INVALID</strong>
+            <div class="muted" style="margin:0">Force l'erreur de période sur l'édition de facture.</div>
+          </div>
+          <div class="yn-group" data-setting="forceErrPeriodeS22">
+            <button type="button" class="yn-btn" data-val="true">Oui</button>
+            <button type="button" class="yn-btn" data-val="false">Non</button>
+          </div>
+        </div>
+
+        <div class="admin-row">
+          <div>
+            <strong>S1.2 — Simuler flaky (ERR_RIO_TIMEOUT)</strong>
+            <div class="muted" style="margin:0">Instabilité 1 essai / 2 sur la portabilité RIO.</div>
+          </div>
+          <div class="yn-group" data-setting="flakyS12">
+            <button type="button" class="yn-btn" data-val="true">Oui</button>
+            <button type="button" class="yn-btn" data-val="false">Non</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn ghost" id="btn-reset-admin">Réinitialiser Admin (tout à Non)</button>
+      </section>
+
       <!-- ÉCRAN HUB -->
       <section id="route-hub" class="panel">
-        <div class="req-box" data-req="HUB">
+        <div class="req-box" data-annotation data-req="HUB">
           <strong>Exigence Référentiel · 4 clients de test</strong>
           <div><code>CLI-01</code>, <code>CLI-02</code>, <code>CLI-03</code> sont sains ; <code>CLI-04</code> a un impayé actif (bloque <code>S1.3</code>).</div>
           <div class="req-meta">
@@ -164,7 +235,7 @@
 
       <!-- ÉCRAN S3.2 -->
       <section id="route-s32" class="panel hidden">
-        <div class="req-box" data-req="S3.2">
+        <div class="req-box" data-annotation data-req="S3.2">
           <strong>Exigence S3.2 · Fiche &amp; nomenclature ligne</strong>
           <div>10 chiffres commençant par <code>06</code> ou <code>07</code>, présent dans le référentiel <code>CLI-01..04</code>.</div>
           <div class="req-meta">
@@ -182,12 +253,13 @@
 
       <!-- ÉCRAN S2.4 -->
       <section id="route-s24" class="panel hidden">
-        <div class="req-box" data-req="S2.4">
+        <div class="req-box" data-annotation data-req="S2.4">
           <strong>Exigence S2.4 · Contrôle solde &amp; impayés (pivot)</strong>
           <div>Client sans impayé (<code>CLI-01..03</code>) et mode incident <code>S2.4</code> désactivé.</div>
           <div class="req-meta">
             <span class="req-code">KO : ERR_IMPAYE_ACTIF</span>
             <span class="req-code">KO : ERR_503_S24</span>
+            <span class="req-code">WARN : ERR_S24_FLAKY</span>
             <span class="req-code">@smoke @critique</span>
           </div>
         </div>
@@ -200,7 +272,7 @@
 
       <!-- ÉCRAN S1.3 -->
       <section id="route-s13" class="panel hidden">
-        <div class="req-box" data-req="S1.3">
+        <div class="req-box" data-annotation data-req="S1.3">
           <strong>Exigence S1.3 · Activation ligne (dépend de S2.4)</strong>
           <div>Format <code>SIM-XXXX</code> + contrôle <code>S2.4</code> OK + client sans impayé.</div>
           <div class="req-meta">
@@ -220,7 +292,7 @@
 
       <!-- ÉCRAN S1.1 -->
       <section id="route-s11" class="panel hidden">
-        <div class="req-box" data-req="S1.1">
+        <div class="req-box" data-annotation data-req="S1.1">
           <strong>Exigence S1.1 · Souscription</strong>
           <div>Une offre (<code>5G 100Go</code> ou <code>Fibre Pro</code>) doit être sélectionnée.</div>
           <div class="req-meta">
@@ -237,9 +309,9 @@
 
       <!-- ÉCRAN S1.2 -->
       <section id="route-s12" class="panel hidden">
-        <div class="req-box" data-req="S1.2">
+        <div class="req-box" data-annotation data-req="S1.2">
           <strong>Exigence S1.2 · Portabilité RIO</strong>
-          <div>Code au format <code>RIO</code> + 6 chiffres (ex. <code>RIO123456</code>). Sensible au mode flaky en phase 3.</div>
+          <div>Code au format <code>RIO</code> + 6 chiffres (ex. <code>RIO123456</code>).</div>
           <div class="req-meta">
             <span class="req-code">KO : ERR_RIO_FORMAT</span>
             <span class="req-code">WARN : ERR_RIO_TIMEOUT</span>
@@ -255,7 +327,7 @@
 
       <!-- ÉCRAN S2.1 -->
       <section id="route-s21" class="panel hidden">
-        <div class="req-box" data-req="S2.1">
+        <div class="req-box" data-annotation data-req="S2.1">
           <strong>Exigence S2.1 · Calcul prorata</strong>
           <div>Nombre de jours entier compris entre <code>1</code> et <code>30</code>.</div>
           <div class="req-meta">
@@ -272,7 +344,7 @@
 
       <!-- ÉCRAN S2.2 -->
       <section id="route-s22" class="panel hidden">
-        <div class="req-box" data-req="S2.2">
+        <div class="req-box" data-annotation data-req="S2.2">
           <strong>Exigence S2.2 · Édition facture</strong>
           <div>Une période de facturation (ex. <code>2026-12</code>) doit être sélectionnée.</div>
           <div class="req-meta">
@@ -289,7 +361,7 @@
 
       <!-- ÉCRAN S2.3 -->
       <section id="route-s23" class="panel hidden">
-        <div class="req-box" data-req="S2.3">
+        <div class="req-box" data-annotation data-req="S2.3">
           <strong>Exigence S2.3 · Encaissement</strong>
           <div>Montant strictement supérieur à <code>0</code>.</div>
           <div class="req-meta">
@@ -307,34 +379,72 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'nexus_telecom_admin_v1';
+    const DEFAULT_ADMIN = {
+      showAnnotations: true,
+      flakyS24: false,
+      incidentS24: false,
+      forceErrPeriodeS22: false,
+      flakyS12: false
+    };
+
+    const loadAdmin = () => {
+      try {
+        return { ...DEFAULT_ADMIN, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
+      } catch {
+        return { ...DEFAULT_ADMIN };
+      }
+    };
+
+    let admin = loadAdmin();
+    let s12Count = 0;
+    let s24Count = 0;
+
     const CLIENTS = [
       { id: 'CLI-01', nom: 'Client A', line: '0612345678', impaye: false },
       { id: 'CLI-02', nom: 'Client B', line: '0661122334', impaye: false },
       { id: 'CLI-03', nom: 'Client C', line: '0677889900', impaye: false },
       { id: 'CLI-04', nom: 'Client D', line: '0655443322', impaye: true }
     ];
-    let incidentS24 = false;
-    let flakyS12 = false;
-    let s12Count = 0;
 
-    const showFb = (id, type, msg) => {
-      const el = document.getElementById(id);
-      el.className = 'feedback ' + type;
-      el.textContent = msg;
+    const saveAdmin = () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(admin));
+      applyAdminUI();
     };
 
-    const refreshMepPill = () => {
+    const applyAdminUI = () => {
+      document.querySelectorAll('[data-annotation]').forEach(el => {
+        el.classList.toggle('hidden', !admin.showAnnotations);
+      });
+
+      document.querySelectorAll('.yn-group').forEach(group => {
+        const key = group.dataset.setting;
+        const val = Boolean(admin[key]);
+        group.querySelectorAll('.yn-btn').forEach(btn => {
+          const isYes = btn.dataset.val === 'true';
+          btn.classList.remove('active-yes', 'active-no');
+          if (isYes && val) btn.classList.add('active-yes');
+          if (!isYes && !val) btn.classList.add('active-no');
+        });
+      });
+
       const pill = document.getElementById('mep-pill');
-      if (incidentS24) {
+      if (admin.incidentS24) {
         pill.textContent = 'MEP : NO-GO (S2.4 KO)';
         pill.className = 'badge ko';
-      } else if (flakyS12) {
-        pill.textContent = 'MEP : GO SOUS RÉSERVE (S1.2 FLAKY)';
+      } else if (admin.forceErrPeriodeS22 || admin.flakyS24 || admin.flakyS12) {
+        pill.textContent = 'MEP : GO SOUS RÉSERVE / ANOMALIES';
         pill.className = 'badge warn';
       } else {
         pill.textContent = 'MEP : À VÉRIFIER';
         pill.className = 'badge warn';
       }
+    };
+
+    const showFb = (id, type, msg) => {
+      const el = document.getElementById(id);
+      el.className = 'feedback ' + type;
+      el.textContent = msg;
     };
 
     const navigate = (route) => {
@@ -364,6 +474,23 @@
 
     window.selectClient = (id) => { document.getElementById('s13-client').value = id; navigate('s13'); };
 
+    document.querySelectorAll('.yn-group .yn-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.closest('.yn-group').dataset.setting;
+        admin[key] = btn.dataset.val === 'true';
+        s12Count = 0;
+        s24Count = 0;
+        saveAdmin();
+      });
+    });
+
+    document.getElementById('btn-reset-admin').addEventListener('click', () => {
+      admin = { ...DEFAULT_ADMIN, showAnnotations: false };
+      s12Count = 0;
+      s24Count = 0;
+      saveAdmin();
+    });
+
     document.getElementById('btn-fill-demo').addEventListener('click', () => {
       document.getElementById('login-user').value = 'agent.telecom';
       document.getElementById('login-pass').value = 'Demo2026!';
@@ -377,6 +504,7 @@
         document.getElementById('view-login').classList.add('hidden');
         document.getElementById('view-app').classList.remove('hidden');
         renderClients();
+        applyAdminUI();
         navigate('hub');
       } else {
         showFb('login-feedback', 'ko', 'ERR_AUTH_01 : Identifiants invalides.');
@@ -391,17 +519,6 @@
     document.querySelectorAll('[data-route]').forEach(b => b.addEventListener('click', () => navigate(b.dataset.route)));
     document.querySelectorAll('[data-open]').forEach(t => t.addEventListener('click', () => navigate(t.dataset.open)));
 
-    document.getElementById('btn-toggle-incident').addEventListener('click', () => {
-      incidentS24 = !incidentS24;
-      refreshMepPill();
-    });
-
-    document.getElementById('btn-toggle-flaky').addEventListener('click', () => {
-      flakyS12 = !flakyS12;
-      s12Count = 0;
-      refreshMepPill();
-    });
-
     document.getElementById('run-s32').addEventListener('click', () => {
       const phone = document.getElementById('s32-phone').value.trim();
       if (!/^(06|07)\d{8}$/.test(phone)) {
@@ -413,7 +530,13 @@
     });
 
     document.getElementById('run-s24').addEventListener('click', () => {
-      if (incidentS24) return showFb('fb-s24', 'ko', 'ERR_503_S24 : Service facturation indisponible.');
+      if (admin.incidentS24) return showFb('fb-s24', 'ko', 'ERR_503_S24 : Service facturation indisponible.');
+      if (admin.flakyS24) {
+        s24Count += 1;
+        if (s24Count % 2 === 1) {
+          return showFb('fb-s24', 'warn', `ERR_S24_FLAKY : Instabilité contrôle solde (essai #${s24Count}).`);
+        }
+      }
       const c = CLIENTS.find(x => x.id === document.getElementById('s24-client').value);
       return c.impaye
         ? showFb('fb-s24', 'ko', `ERR_IMPAYE_ACTIF : ${c.id} (${c.nom}) a un impayé bloquant.`)
@@ -424,7 +547,7 @@
       const sim = document.getElementById('s13-sim').value.trim();
       const c = CLIENTS.find(x => x.id === document.getElementById('s13-client').value);
       if (!/^SIM-\d{4}$/.test(sim)) return showFb('fb-s13', 'ko', 'ERR_SIM_FORMAT : Attendu SIM-XXXX.');
-      if (incidentS24) return showFb('fb-s13', 'ko', 'ERR_DEP_S24_503 : Activation impossible, S2.4 KO.');
+      if (admin.incidentS24) return showFb('fb-s13', 'ko', 'ERR_DEP_S24_503 : Activation impossible, S2.4 KO.');
       if (c.impaye) return showFb('fb-s13', 'ko', `ERR_DEP_S24_IMPAYE : Activation refusée pour ${c.id} (impayé).`);
       showFb('fb-s13', 'ok', `OK : Ligne ${sim} activée pour ${c.nom}.`);
     });
@@ -437,7 +560,7 @@
     document.getElementById('run-s12').addEventListener('click', () => {
       const v = document.getElementById('s12-rio').value.trim();
       if (!/^RIO\d{6}$/.test(v)) return showFb('fb-s12', 'ko', 'ERR_RIO_FORMAT : Attendu RIOXXXXXX.');
-      if (flakyS12) {
+      if (admin.flakyS12) {
         s12Count += 1;
         if (s12Count % 2 === 1) {
           return showFb('fb-s12', 'warn', `ERR_RIO_TIMEOUT : Instabilité temporaire sur ${v} (essai #${s12Count}).`);
@@ -453,6 +576,9 @@
 
     document.getElementById('run-s22').addEventListener('click', () => {
       const v = document.getElementById('s22-period').value;
+      if (admin.forceErrPeriodeS22) {
+        return showFb('fb-s22', 'ko', 'ERR_PERIODE_INVALID : Période refusée par la facturation.');
+      }
       showFb('fb-s22', v ? 'ok' : 'ko', v ? `OK : Facture ${v} générée.` : 'ERR_PERIODE_INVALID : Choisir une période.');
     });
 
@@ -460,6 +586,8 @@
       const n = Number(document.getElementById('s23-amount').value);
       showFb('fb-s23', n > 0 ? 'ok' : 'ko', n > 0 ? `OK : Encaissement ${n} €.` : 'ERR_PAIEMENT_ZERO : Montant > 0 requis.');
     });
+
+    applyAdminUI();
   </script>
 </body>
 </html>
