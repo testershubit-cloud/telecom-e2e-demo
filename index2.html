@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Telecom CRM — Atelier (index2)</title>
+  <style>
+    :root {
+      --bg: #eef2f6; --surface: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #cbd5e1; --primary: #0f4c81; --ok-bg: #dcfce7; --ok-fg: #166534;
+      --ko-bg: #fee2e2; --ko-fg: #991b1b; --warn-bg: #fef3c7; --warn-fg: #92400e;
+      --req-bg: #f1f5f9; --req-border: #0f4c81;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
+    .hidden { display: none !important; }
+
+    /* Auth */
+    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .auth-card { width: 100%; max-width: 470px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); }
+    .auth-card h1 { margin: 0 0 6px; font-size: 22px; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+    .creds-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
+    .creds-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Shell multi-vues */
+    .app-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+    aside { background: #0b2545; color: #e2e8f0; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .brand { font-weight: 700; font-size: 16px; padding: 6px 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 6px; }
+    .nav-btn { width: 100%; text-align: left; background: transparent; color: #cbd5e1; border: 0; padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    .nav-btn.active, .nav-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .nav-section { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; padding: 10px 12px 4px; }
+
+    .content { padding: 24px 28px; max-width: 1040px; width: 100%; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+
+    .req-box {
+      background: var(--req-bg);
+      border-left: 4px solid var(--req-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .req-box strong { color: #0b2545; }
+    .jdd-line { margin-top: 4px; color: #1e293b; }
+
+    .sim-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 16px; font-size: 12.5px;
+    }
+    .sim-bar button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .service-tile { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: #f8fafc; cursor: pointer; transition: border-color 0.15s; }
+    .service-tile:hover { border-color: var(--primary); }
+    .service-tile h3 { margin: 8px 0 4px; font-size: 15px; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 12px; }
+    input, select { width: 100%; padding: 10px 12px; margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    .btn { margin-top: 14px; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--primary); background: var(--primary); color: #fff; font-weight: 600; cursor: pointer; }
+    .btn.ghost { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn.sm { margin-top: 0; padding: 6px 10px; font-size: 12px; }
+    .btn.active-sim { background: #991b1b; border-color: #991b1b; color: #fff; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .ko { background: var(--ko-bg); color: var(--ko-fg); }
+    .warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .feedback { margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+
+  <!-- VUE 1 : AUTHENTIFICATION (S3.1) -->
+  <section id="view-login" class="auth-wrap">
+    <form id="login-form" class="auth-card">
+      <h1>Nexus Telecom</h1>
+      <p class="muted">Authentification conseiller — Atelier E2E</p>
+
+      <div class="req-box" data-req="S3.1">
+        <strong>Exigence S3.1 · Authentification</strong>
+        <div class="jdd-line"><strong>JDD OK :</strong> <code>agent.telecom</code> / <code>Demo2026!</code></div>
+        <div class="jdd-line"><strong>JDD KO :</strong> tout autre identifiant ou mot de passe.</div>
+      </div>
+
+      <div class="creds-box" data-testid="demo-credentials">
+        <div class="creds-row">
+          <div>
+            <div><strong>Login :</strong> <code>agent.telecom</code></div>
+            <div><strong>Mot de passe :</strong> <code>Demo2026!</code></div>
+          </div>
+          <button type="button" class="btn ghost sm" id="btn-fill-demo">Remplir démo</button>
+        </div>
+      </div>
+
+      <label for="login-user">Identifiant</label>
+      <input id="login-user" type="text" placeholder="agent.telecom" required />
+      <label for="login-pass">Mot de passe</label>
+      <input id="login-pass" type="password" placeholder="Demo2026!" required />
+      <button class="btn" type="submit" style="width:100%">Se connecter</button>
+      <div id="login-feedback" class="feedback hidden"></div>
+    </form>
+  </section>
+
+  <!-- VUE 2 : APPLICATION MULTI-ÉCRANS (SANS ADMIN) -->
+  <div id="view-app" class="app-shell hidden">
+    <aside>
+      <div class="brand">Nexus Telecom CRM</div>
+      <button class="nav-btn active" data-route="hub">Vue d'ensemble</button>
+      <div class="nav-section">Module 3 · Communs</div>
+      <button class="nav-btn" data-route="s32">S3.2 Fiche &amp; ligne</button>
+      <div class="nav-section">Module 1 · Commandes</div>
+      <button class="nav-btn" data-route="s11">S1.1 Souscription</button>
+      <button class="nav-btn" data-route="s12">S1.2 Portabilité RIO</button>
+      <button class="nav-btn" data-route="s13">S1.3 Activation SIM</button>
+      <div class="nav-section">Module 2 · Facturation</div>
+      <button class="nav-btn" data-route="s24">S2.4 Solde &amp; impayés</button>
+      <button class="nav-btn" data-route="s21">S2.1 Prorata</button>
+      <button class="nav-btn" data-route="s22">S2.2 Édition facture</button>
+      <button class="nav-btn" data-route="s23">S2.3 Encaissement</button>
+      <div style="margin-top:auto">
+        <button id="btn-logout" class="nav-btn">Déconnexion</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div>
+          <strong id="route-title">Vue d'ensemble</strong>
+          <span class="muted" id="session-info"> · agent.telecom</span>
+        </div>
+        <span class="badge warn" id="mep-pill">MEP : À VÉRIFIER</span>
+      </div>
+
+      <!-- Barre de simulation locale (1 bouton actif, autres désactivés) -->
+      <div class="sim-bar" aria-label="Simulation d'erreurs">
+        <strong>Simulation d'erreurs :</strong>
+        <button type="button" class="btn ghost sm" id="btn-sim-s22">Forcer erreur S2.2 (OFF)</button>
+        <button type="button" class="btn ghost sm" disabled title="Réservé à la session live">Panne S2.4 (réservé live)</button>
+        <button type="button" class="btn ghost sm" disabled title="Réservé à la session live">Flaky S2.4 (réservé live)</button>
+        <button type="button" class="btn ghost sm" disabled title="Réservé à la session live">Flaky S1.2 (réservé live)</button>
+      </div>
+
+      <!-- HUB -->
+      <section id="route-hub" class="panel">
+        <div class="req-box" data-req="HUB">
+          <strong>Exigence Référentiel · 4 clients de test</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>CLI-01</code> (<code>0612345678</code>).</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>CLI-04</code> (<code>0655443322</code>) en impayé actif (bloque <code>S1.3</code>).</div>
+        </div>
+        <h2 style="margin-top:0">Accès rapides</h2>
+        <div class="grid-3">
+          <div class="service-tile" data-open="s32"><span class="badge ok">COMMUNS</span><h3>S3.2 Fiche &amp; ligne</h3><p class="muted">06/07 + 8 chiffres · CLI-01..04</p></div>
+          <div class="service-tile" data-open="s13"><span class="badge ko">DÉPENDANCE</span><h3>S1.3 Activation SIM</h3><p class="muted">SIM-XXXX · Dépend de S2.4</p></div>
+          <div class="service-tile" data-open="s24"><span class="badge warn">PIVOT</span><h3>S2.4 Solde &amp; impayés</h3><p class="muted">CLI-04 KO</p></div>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Client</th><th>Ligne</th><th>Statut facturation</th><th>Action</th></tr></thead>
+          <tbody id="clients-tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- S3.2 -->
+      <section id="route-s32" class="panel hidden">
+        <div class="req-box" data-req="S3.2">
+          <strong>Exigence S3.2 · 10 chiffres (06/07) présents dans le référentiel</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>0612345678</code> (<code>CLI-01</code>).</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>0699001122</code> (hors référentiel) ; <code>0655443322</code> (<code>CLI-04</code> impayé).</div>
+        </div>
+        <h2 style="margin-top:0">S3.2 — Recherche client &amp; nomenclature ligne</h2>
+        <label for="s32-phone">Numéro de ligne</label>
+        <input id="s32-phone" type="text" placeholder="ex: 0612345678" />
+        <button class="btn" id="run-s32">Contrôler la ligne</button>
+        <div id="fb-s32" class="feedback hidden"></div>
+      </section>
+
+      <!-- S2.4 -->
+      <section id="route-s24" class="panel hidden">
+        <div class="req-box" data-req="S2.4">
+          <strong>Exigence S2.4 · Solde client sain &amp; service disponible</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>CLI-01</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>CLI-04</code> (impayé actif).</div>
+        </div>
+        <h2 style="margin-top:0">S2.4 — Contrôle solde &amp; impayés</h2>
+        <label for="s24-client">Client de test</label>
+        <select id="s24-client"></select>
+        <button class="btn" id="run-s24">Vérifier le solde</button>
+        <div id="fb-s24" class="feedback hidden"></div>
+      </section>
+
+      <!-- S1.3 -->
+      <section id="route-s13" class="panel hidden">
+        <div class="req-box" data-req="S1.3">
+          <strong>Exigence S1.3 · SIM-XXXX + dépendance S2.4 OK</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>CLI-01</code> + <code>SIM-9988</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>CLI-04</code> + <code>SIM-9988</code> (impayé bloquant).</div>
+        </div>
+        <h2 style="margin-top:0">S1.3 — Activation ligne</h2>
+        <label for="s13-client">Client</label>
+        <select id="s13-client"></select>
+        <label for="s13-sim">Numéro SIM (format SIM-1234)</label>
+        <input id="s13-sim" type="text" placeholder="SIM-9988" />
+        <button class="btn" id="run-s13">Activer la ligne</button>
+        <div id="fb-s13" class="feedback hidden"></div>
+      </section>
+
+      <!-- S1.1 -->
+      <section id="route-s11" class="panel hidden">
+        <div class="req-box" data-req="S1.1">
+          <strong>Exigence S1.1 · Sélection d'une offre obligatoire</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>5G 100Go</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> sélection vide.</div>
+        </div>
+        <h2 style="margin-top:0">S1.1 — Souscription</h2>
+        <label for="s11-offre">Offre</label>
+        <select id="s11-offre"><option value="">-- Choisir --</option><option>5G 100Go</option><option>Fibre Pro</option></select>
+        <button class="btn" id="run-s11">Valider souscription</button>
+        <div id="fb-s11" class="feedback hidden"></div>
+      </section>
+
+      <!-- S1.2 -->
+      <section id="route-s12" class="panel hidden">
+        <div class="req-box" data-req="S1.2">
+          <strong>Exigence S1.2 · Code RIO au format RIO + 6 chiffres</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>RIO123456</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>RIO12</code>.</div>
+        </div>
+        <h2 style="margin-top:0">S1.2 — Portabilité RIO</h2>
+        <label for="s12-rio">Code RIO (RIO + 6 chiffres)</label>
+        <input id="s12-rio" type="text" placeholder="RIO123456" />
+        <button class="btn" id="run-s12">Vérifier RIO</button>
+        <div id="fb-s12" class="feedback hidden"></div>
+      </section>
+
+      <!-- S2.1 -->
+      <section id="route-s21" class="panel hidden">
+        <div class="req-box" data-req="S2.1">
+          <strong>Exigence S2.1 · Entier compris entre 1 et 30 jours</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>15</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>0</code> ou <code>45</code>.</div>
+        </div>
+        <h2 style="margin-top:0">S2.1 — Calcul prorata</h2>
+        <label for="s21-days">Nombre de jours (1 à 30)</label>
+        <input id="s21-days" type="number" placeholder="15" />
+        <button class="btn" id="run-s21">Calculer</button>
+        <div id="fb-s21" class="feedback hidden"></div>
+      </section>
+
+      <!-- S2.2 -->
+      <section id="route-s22" class="panel hidden">
+        <div class="req-box" data-req="S2.2">
+          <strong>Exigence S2.2 · Période de facturation renseignée</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>2026-12</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> période vide ou simulation S2.2 activée.</div>
+        </div>
+        <h2 style="margin-top:0">S2.2 — Édition facture</h2>
+        <label for="s22-period">Période</label>
+        <select id="s22-period"><option value="">-- Période --</option><option>2026-12</option><option>2027-01</option></select>
+        <button class="btn" id="run-s22">Générer</button>
+        <div id="fb-s22" class="feedback hidden"></div>
+      </section>
+
+      <!-- S2.3 -->
+      <section id="route-s23" class="panel hidden">
+        <div class="req-box" data-req="S2.3">
+          <strong>Exigence S2.3 · Montant strictement supérieur à 0</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>25</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>0</code>.</div>
+        </div>
+        <h2 style="margin-top:0">S2.3 — Encaissement</h2>
+        <label for="s23-amount">Montant (€)</label>
+        <input id="s23-amount" type="number" placeholder="25" />
+        <button class="btn" id="run-s23">Encaisser</button>
+        <div id="fb-s23" class="feedback hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const CLIENTS = [
+      { id: 'CLI-01', nom: 'Client A', line: '0612345678', impaye: false },
+      { id: 'CLI-02', nom: 'Client B', line: '0661122334', impaye: false },
+      { id: 'CLI-03', nom: 'Client C', line: '0677889900', impaye: false },
+      { id: 'CLI-04', nom: 'Client D', line: '0655443322', impaye: true }
+    ];
+    let forceErrPeriodeS22 = false;
+
+    const showFb = (id, type, msg) => {
+      const el = document.getElementById(id);
+      el.className = 'feedback ' + type;
+      el.textContent = msg;
+    };
+
+    const navigate = (route) => {
+      document.querySelectorAll('[id^="route-"]').forEach(s => {
+        if (s.id === 'view-login' || s.id === 'view-app') return;
+        s.classList.add('hidden');
+      });
+      document.getElementById('route-' + route).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn[data-route]').forEach(b => b.classList.toggle('active', b.dataset.route === route));
+      const activeBtn = document.querySelector(`.nav-btn[data-route="${route}"]`);
+      document.getElementById('route-title').textContent = activeBtn ? activeBtn.textContent : route;
+    };
+
+    const renderClients = () => {
+      const tbody = document.getElementById('clients-tbody');
+      tbody.innerHTML = CLIENTS.map(c => `
+        <tr>
+          <td>${c.id}</td><td>${c.nom}</td><td>${c.line}</td>
+          <td><span class="badge ${c.impaye ? 'ko' : 'ok'}">${c.impaye ? 'IMPAYÉ' : 'OK'}</span></td>
+          <td><button class="btn ghost sm" onclick="selectClient('${c.id}')">Tester S1.3</button></td>
+        </tr>
+      `).join('');
+      const opts = CLIENTS.map(c => `<option value="${c.id}">${c.id} — ${c.nom}</option>`).join('');
+      document.getElementById('s24-client').innerHTML = opts;
+      document.getElementById('s13-client').innerHTML = opts;
+    };
+
+    window.selectClient = (id) => { document.getElementById('s13-client').value = id; navigate('s13'); };
+
+    const btnSimS22 = document.getElementById('btn-sim-s22');
+    btnSimS22.addEventListener('click', () => {
+      forceErrPeriodeS22 = !forceErrPeriodeS22;
+      btnSimS22.textContent = forceErrPeriodeS22 ? 'Forcer erreur S2.2 (ON)' : 'Forcer erreur S2.2 (OFF)';
+      btnSimS22.classList.toggle('active-sim', forceErrPeriodeS22);
+      const pill = document.getElementById('mep-pill');
+      pill.textContent = forceErrPeriodeS22 ? 'MEP : ANOMALIE S2.2' : 'MEP : À VÉRIFIER';
+      pill.className = 'badge ' + (forceErrPeriodeS22 ? 'ko' : 'warn');
+    });
+
+    document.getElementById('btn-fill-demo').addEventListener('click', () => {
+      document.getElementById('login-user').value = 'agent.telecom';
+      document.getElementById('login-pass').value = 'Demo2026!';
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value;
+      if (u === 'agent.telecom' && p === 'Demo2026!') {
+        document.getElementById('view-login').classList.add('hidden');
+        document.getElementById('view-app').classList.remove('hidden');
+        renderClients();
+        navigate('hub');
+      } else {
+        showFb('login-feedback', 'ko', 'Erreur d’authentification : identifiants invalides.');
+      }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      document.getElementById('view-app').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+    });
+
+    document.querySelectorAll('[data-route]').forEach(b => b.addEventListener('click', () => navigate(b.dataset.route)));
+    document.querySelectorAll('[data-open]').forEach(t => t.addEventListener('click', () => navigate(t.dataset.open)));
+
+    document.getElementById('run-s32').addEventListener('click', () => {
+      const phone = document.getElementById('s32-phone').value.trim();
+      if (!/^(06|07)\d{8}$/.test(phone)) {
+        return showFb('fb-s32', 'ko', 'Format invalide (attendu : 10 chiffres, 06 ou 07).');
+      }
+      const client = CLIENTS.find(c => c.line === phone);
+      if (!client) return showFb('fb-s32', 'warn', 'Ligne hors référentiel des 4 clients.');
+      showFb('fb-s32', 'ok', `OK : ${client.id} (${client.nom}) — nomenclature valide.`);
+    });
+
+    document.getElementById('run-s24').addEventListener('click', () => {
+      const c = CLIENTS.find(x => x.id === document.getElementById('s24-client').value);
+      return c.impaye
+        ? showFb('fb-s24', 'ko', `KO : ${c.id} (${c.nom}) a un impayé bloquant.`)
+        : showFb('fb-s24', 'ok', `OK : ${c.id} (${c.nom}) sans impayé.`);
+    });
+
+    document.getElementById('run-s13').addEventListener('click', () => {
+      const sim = document.getElementById('s13-sim').value.trim();
+      const c = CLIENTS.find(x => x.id === document.getElementById('s13-client').value);
+      if (!/^SIM-\d{4}$/.test(sim)) return showFb('fb-s13', 'ko', 'Format invalide (attendu SIM-XXXX).');
+      if (c.impaye) return showFb('fb-s13', 'ko', `KO : activation refusée pour ${c.id} (impayé).`);
+      showFb('fb-s13', 'ok', `OK : ligne ${sim} activée pour ${c.nom}.`);
+    });
+
+    document.getElementById('run-s11').addEventListener('click', () => {
+      const v = document.getElementById('s11-offre').value;
+      showFb('fb-s11', v ? 'ok' : 'ko', v ? `OK : offre ${v} sélectionnée.` : 'KO : choisir une offre.');
+    });
+
+    document.getElementById('run-s12').addEventListener('click', () => {
+      const v = document.getElementById('s12-rio').value.trim();
+      showFb('fb-s12', /^RIO\d{6}$/.test(v) ? 'ok' : 'ko', /^RIO\d{6}$/.test(v) ? `OK : RIO ${v} valide.` : 'KO : attendu RIOXXXXXX.');
+    });
+
+    document.getElementById('run-s21').addEventListener('click', () => {
+      const n = Number(document.getElementById('s21-days').value);
+      showFb('fb-s21', n >= 1 && n <= 30 ? 'ok' : 'ko', n >= 1 && n <= 30 ? `OK : prorata ${n} €.` : 'KO : 1 à 30 jours.');
+    });
+
+    document.getElementById('run-s22').addEventListener('click', () => {
+      const v = document.getElementById('s22-period').value;
+      if (forceErrPeriodeS22) {
+        return showFb('fb-s22', 'ko', 'KO : période refusée par la facturation.');
+      }
+      showFb('fb-s22', v ? 'ok' : 'ko', v ? `OK : facture ${v} générée.` : 'KO : choisir une période.');
+    });
+
+    document.getElementById('run-s23').addEventListener('click', () => {
+      const n = Number(document.getElementById('s23-amount').value);
+      showFb('fb-s23', n > 0 ? 'ok' : 'ko', n > 0 ? `OK : encaissement ${n} €.` : 'KO : montant > 0 requis.');
+    });
+  </script>
+</body>
+</html>
