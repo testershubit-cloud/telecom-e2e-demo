@@ -9,7 +9,7 @@
       --bg: #eef2f6; --surface: #ffffff; --text: #0f172a; --muted: #64748b;
       --border: #cbd5e1; --primary: #0f4c81; --ok-bg: #dcfce7; --ok-fg: #166534;
       --ko-bg: #fee2e2; --ko-fg: #991b1b; --warn-bg: #fef3c7; --warn-fg: #92400e;
-      --req-bg: #f1f5f9; --req-border: #0f4c81;
+      --req-bg: #f1f5f9; --req-border: #0f4c81; --ann-bg: #fffbeb; --ann-border: #d97706;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
@@ -17,9 +17,9 @@
 
     /* Auth */
     .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-    .auth-card { width: 100%; max-width: 450px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); }
+    .auth-card { width: 100%; max-width: 470px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); }
     .auth-card h1 { margin: 0 0 6px; font-size: 22px; }
-    .muted { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
     .creds-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
     .creds-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
@@ -35,17 +35,29 @@
     .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
 
-    /* Annotations */
+    /* Toujours visible : Exigence + JDD */
     .req-box {
       background: var(--req-bg);
       border-left: 4px solid var(--req-border);
       border-radius: 8px;
       padding: 12px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
     .req-box strong { color: #0b2545; }
+    .jdd-line { margin-top: 4px; color: #1e293b; }
+
+    /* Annotations uniquement : masquables via Admin */
+    .ann-box {
+      background: var(--ann-bg);
+      border-left: 4px solid var(--ann-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
     .req-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
     .req-code { font-family: Consolas, monospace; font-size: 12px; background: #fff; border: 1px solid var(--border); padding: 2px 6px; border-radius: 6px; }
 
@@ -84,9 +96,13 @@
       <h1>Nexus Telecom</h1>
       <p class="muted">Authentification conseiller — Démo E2E Test Lead</p>
 
-      <div class="req-box" data-annotation data-req="S3.1">
+      <div class="req-box" data-req="S3.1">
         <strong>Exigence S3.1 · Authentification</strong>
-        <div>Connexion avec un compte conseiller valide.</div>
+        <div class="jdd-line"><strong>JDD OK :</strong> <code>agent.telecom</code> / <code>Demo2026!</code></div>
+        <div class="jdd-line"><strong>JDD KO :</strong> tout autre identifiant ou mot de passe.</div>
+      </div>
+      <div class="ann-box" data-annotation>
+        <strong>Annotations S3.1</strong>
         <div class="req-meta">
           <span class="req-code">KO : ERR_AUTH_01</span>
           <span class="req-code">@smoke @critique</span>
@@ -149,13 +165,21 @@
 
       <!-- ÉCRAN ADMIN -->
       <section id="route-admin" class="panel hidden" data-testid="admin-panel">
+        <div class="req-box" data-req="ADMIN">
+          <strong>Exigence Admin · Gouvernance &amp; injection</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> toutes les options sur <code>Non</code> (sauf annotations selon besoin).</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> activer <code>S2.4 KO</code>, <code>S2.2 ERR_PERIODE_INVALID</code> ou <code>S1.2/S2.4 Flaky</code>.</div>
+        </div>
+        <div class="ann-box" data-annotation>
+          <strong>Annotations Admin</strong> — Masquer les annotations cache uniquement les encarts jaunes (codes d'erreur &amp; tags), jamais les exigences ni le JDD.
+        </div>
+
         <h2 style="margin-top:0">Administration — Affichage &amp; injection d'erreurs</h2>
-        <p class="muted">Les réglages sont enregistrés dans <code>localStorage</code> et s'appliquent immédiatement aux écrans métier.</p>
 
         <div class="admin-row">
           <div>
             <strong>Afficher les annotations dans l'IHM</strong>
-            <div class="muted" style="margin:0">Exigences, codes d'erreur et tags (@smoke, @critique, etc.).</div>
+            <div class="muted" style="margin:0">Oui : affiche codes d'erreur et tags. Non : cache uniquement les annotations.</div>
           </div>
           <div class="yn-group" data-setting="showAnnotations">
             <button type="button" class="yn-btn" data-val="true">Oui</button>
@@ -212,9 +236,13 @@
 
       <!-- ÉCRAN HUB -->
       <section id="route-hub" class="panel">
-        <div class="req-box" data-annotation data-req="HUB">
+        <div class="req-box" data-req="HUB">
           <strong>Exigence Référentiel · 4 clients de test</strong>
-          <div><code>CLI-01</code>, <code>CLI-02</code>, <code>CLI-03</code> sont sains ; <code>CLI-04</code> a un impayé actif (bloque <code>S1.3</code>).</div>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>CLI-01</code> (<code>0612345678</code>).</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>CLI-04</code> (<code>0655443322</code>) en impayé actif (bloque <code>S1.3</code>).</div>
+        </div>
+        <div class="ann-box" data-annotation>
+          <strong>Annotations Référentiel</strong>
           <div class="req-meta">
             <span class="req-code">Dépendance : S1.3 → S2.4</span>
             <span class="req-code">3 modules · 9 services</span>
@@ -235,9 +263,13 @@
 
       <!-- ÉCRAN S3.2 -->
       <section id="route-s32" class="panel hidden">
-        <div class="req-box" data-annotation data-req="S3.2">
-          <strong>Exigence S3.2 · Fiche &amp; nomenclature ligne</strong>
-          <div>10 chiffres commençant par <code>06</code> ou <code>07</code>, présent dans le référentiel <code>CLI-01..04</code>.</div>
+        <div class="req-box" data-req="S3.2">
+          <strong>Exigence S3.2 · 10 chiffres (06/07) présents dans le référentiel</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>0612345678</code> (<code>CLI-01</code>).</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>0699001122</code> → <code>ERR_CLIENT_NOT_FOUND</code> (et <code>0655443322</code> = <code>CLI-04</code> impayé).</div>
+        </div>
+        <div class="ann-box" data-annotation>
+          <strong>Annotations S3.2</strong>
           <div class="req-meta">
             <span class="req-code">KO : ERR_NOMENCLATURE_LINE</span>
             <span class="req-code">KO : ERR_CLIENT_NOT_FOUND</span>
@@ -253,9 +285,13 @@
 
       <!-- ÉCRAN S2.4 -->
       <section id="route-s24" class="panel hidden">
-        <div class="req-box" data-annotation data-req="S2.4">
-          <strong>Exigence S2.4 · Contrôle solde &amp; impayés (pivot)</strong>
-          <div>Client sans impayé (<code>CLI-01..03</code>) et mode incident <code>S2.4</code> désactivé.</div>
+        <div class="req-box" data-req="S2.4">
+          <strong>Exigence S2.4 · Solde client sain &amp; service disponible</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>CLI-01</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>CLI-04</code> (impayé actif).</div>
+        </div>
+        <div class="ann-box" data-annotation>
+          <strong>Annotations S2.4</strong>
           <div class="req-meta">
             <span class="req-code">KO : ERR_IMPAYE_ACTIF</span>
             <span class="req-code">KO : ERR_503_S24</span>
@@ -272,9 +308,13 @@
 
       <!-- ÉCRAN S1.3 -->
       <section id="route-s13" class="panel hidden">
-        <div class="req-box" data-annotation data-req="S1.3">
-          <strong>Exigence S1.3 · Activation ligne (dépend de S2.4)</strong>
-          <div>Format <code>SIM-XXXX</code> + contrôle <code>S2.4</code> OK + client sans impayé.</div>
+        <div class="req-box" data-req="S1.3">
+          <strong>Exigence S1.3 · SIM-XXXX + dépendance S2.4 OK</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>CLI-01</code> + <code>SIM-9988</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>CLI-04</code> + <code>SIM-9988</code> (impayé bloquant).</div>
+        </div>
+        <div class="ann-box" data-annotation>
+          <strong>Annotations S1.3</strong>
           <div class="req-meta">
             <span class="req-code">KO : ERR_SIM_FORMAT</span>
             <span class="req-code">KO : ERR_DEP_S24_IMPAYE / _503</span>
@@ -292,9 +332,13 @@
 
       <!-- ÉCRAN S1.1 -->
       <section id="route-s11" class="panel hidden">
-        <div class="req-box" data-annotation data-req="S1.1">
-          <strong>Exigence S1.1 · Souscription</strong>
-          <div>Une offre (<code>5G 100Go</code> ou <code>Fibre Pro</code>) doit être sélectionnée.</div>
+        <div class="req-box" data-req="S1.1">
+          <strong>Exigence S1.1 · Sélection d'une offre obligatoire</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>5G 100Go</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> sélection vide (<code>-- Choisir --</code>).</div>
+        </div>
+        <div class="ann-box" data-annotation>
+          <strong>Annotations S1.1</strong>
           <div class="req-meta">
             <span class="req-code">KO : ERR_OFFRE_MISSING</span>
             <span class="req-code">@smoke @critique</span>
@@ -309,9 +353,13 @@
 
       <!-- ÉCRAN S1.2 -->
       <section id="route-s12" class="panel hidden">
-        <div class="req-box" data-annotation data-req="S1.2">
-          <strong>Exigence S1.2 · Portabilité RIO</strong>
-          <div>Code au format <code>RIO</code> + 6 chiffres (ex. <code>RIO123456</code>).</div>
+        <div class="req-box" data-req="S1.2">
+          <strong>Exigence S1.2 · Code RIO au format RIO + 6 chiffres</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>RIO123456</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>RIO12</code> (ou <code>CLI-04</code> / mode flaky activé en Admin).</div>
+        </div>
+        <div class="ann-box" data-annotation>
+          <strong>Annotations S1.2</strong>
           <div class="req-meta">
             <span class="req-code">KO : ERR_RIO_FORMAT</span>
             <span class="req-code">WARN : ERR_RIO_TIMEOUT</span>
@@ -327,9 +375,13 @@
 
       <!-- ÉCRAN S2.1 -->
       <section id="route-s21" class="panel hidden">
-        <div class="req-box" data-annotation data-req="S2.1">
-          <strong>Exigence S2.1 · Calcul prorata</strong>
-          <div>Nombre de jours entier compris entre <code>1</code> et <code>30</code>.</div>
+        <div class="req-box" data-req="S2.1">
+          <strong>Exigence S2.1 · Entier compris entre 1 et 30 jours</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>15</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>0</code> ou <code>45</code> (hors bornes).</div>
+        </div>
+        <div class="ann-box" data-annotation>
+          <strong>Annotations S2.1</strong>
           <div class="req-meta">
             <span class="req-code">KO : ERR_PRORATA_RANGE</span>
             <span class="req-code">@facturation</span>
@@ -344,9 +396,13 @@
 
       <!-- ÉCRAN S2.2 -->
       <section id="route-s22" class="panel hidden">
-        <div class="req-box" data-annotation data-req="S2.2">
-          <strong>Exigence S2.2 · Édition facture</strong>
-          <div>Une période de facturation (ex. <code>2026-12</code>) doit être sélectionnée.</div>
+        <div class="req-box" data-req="S2.2">
+          <strong>Exigence S2.2 · Période de facturation renseignée</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>2026-12</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> période vide (ou forçage <code>ERR_PERIODE_INVALID</code> en Admin).</div>
+        </div>
+        <div class="ann-box" data-annotation>
+          <strong>Annotations S2.2</strong>
           <div class="req-meta">
             <span class="req-code">KO : ERR_PERIODE_INVALID</span>
             <span class="req-code">@facturation</span>
@@ -361,9 +417,13 @@
 
       <!-- ÉCRAN S2.3 -->
       <section id="route-s23" class="panel hidden">
-        <div class="req-box" data-annotation data-req="S2.3">
-          <strong>Exigence S2.3 · Encaissement</strong>
-          <div>Montant strictement supérieur à <code>0</code>.</div>
+        <div class="req-box" data-req="S2.3">
+          <strong>Exigence S2.3 · Montant strictement supérieur à 0</strong>
+          <div class="jdd-line"><strong>JDD OK :</strong> <code>25</code>.</div>
+          <div class="jdd-line"><strong>JDD KO :</strong> <code>0</code> (ou <code>CLI-04</code> en impayé côté référentiel).</div>
+        </div>
+        <div class="ann-box" data-annotation>
+          <strong>Annotations S2.3</strong>
           <div class="req-meta">
             <span class="req-code">KO : ERR_PAIEMENT_ZERO</span>
             <span class="req-code">@critique @facturation</span>
