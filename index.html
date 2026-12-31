@@ -17,9 +17,11 @@
 
     /* Auth */
     .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-    .auth-card { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); }
+    .auth-card { width: 100%; max-width: 450px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); }
     .auth-card h1 { margin: 0 0 6px; font-size: 22px; }
     .muted { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    .creds-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
+    .creds-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     /* Shell multi-vues */
     .app-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
@@ -39,7 +41,7 @@
       border-left: 4px solid var(--req-border);
       border-radius: 8px;
       padding: 12px 14px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       font-size: 13px;
       line-height: 1.45;
     }
@@ -77,17 +79,27 @@
 
       <div class="req-box" data-req="S3.1">
         <strong>Exigence S3.1 · Authentification</strong>
-        <div>Connexion avec <code>agent.telecom</code> / <code>Demo2026!</code>.</div>
+        <div>Connexion avec un compte conseiller valide.</div>
         <div class="req-meta">
           <span class="req-code">KO : ERR_AUTH_01</span>
           <span class="req-code">@smoke @critique</span>
         </div>
       </div>
 
+      <div class="creds-box" data-testid="demo-credentials">
+        <div class="creds-row">
+          <div>
+            <div><strong>Login :</strong> <code>agent.telecom</code></div>
+            <div><strong>Mot de passe :</strong> <code>Demo2026!</code></div>
+          </div>
+          <button type="button" class="btn ghost sm" id="btn-fill-demo">Remplir démo</button>
+        </div>
+      </div>
+
       <label for="login-user">Identifiant</label>
-      <input id="login-user" type="text" value="agent.telecom" required />
+      <input id="login-user" type="text" placeholder="agent.telecom" required />
       <label for="login-pass">Mot de passe</label>
-      <input id="login-pass" type="password" value="Demo2026!" required />
+      <input id="login-pass" type="password" placeholder="Demo2026!" required />
       <button class="btn" type="submit" style="width:100%">Se connecter</button>
       <div id="login-feedback" class="feedback hidden"></div>
     </form>
@@ -351,6 +363,11 @@
     };
 
     window.selectClient = (id) => { document.getElementById('s13-client').value = id; navigate('s13'); };
+
+    document.getElementById('btn-fill-demo').addEventListener('click', () => {
+      document.getElementById('login-user').value = 'agent.telecom';
+      document.getElementById('login-pass').value = 'Demo2026!';
+    });
 
     document.getElementById('login-form').addEventListener('submit', (e) => {
       e.preventDefault();
