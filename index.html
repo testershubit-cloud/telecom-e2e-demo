@@ -9,6 +9,7 @@
       --bg: #eef2f6; --surface: #ffffff; --text: #0f172a; --muted: #64748b;
       --border: #cbd5e1; --primary: #0f4c81; --ok-bg: #dcfce7; --ok-fg: #166534;
       --ko-bg: #fee2e2; --ko-fg: #991b1b; --warn-bg: #fef3c7; --warn-fg: #92400e;
+      --req-bg: #f1f5f9; --req-border: #0f4c81;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
@@ -16,25 +17,40 @@
 
     /* Auth */
     .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-    .auth-card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); }
+    .auth-card { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); }
     .auth-card h1 { margin: 0 0 6px; font-size: 22px; }
-    .muted { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
 
     /* Shell multi-vues */
     .app-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
-    aside { background: #0b2545; color: #e2e8f0; padding: 20px 14px; display: flex; flex-direction: column; gap: 8px; }
+    aside { background: #0b2545; color: #e2e8f0; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
     .brand { font-weight: 700; font-size: 16px; padding: 6px 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 6px; }
-    .nav-btn { width: 100%; text-align: left; background: transparent; color: #cbd5e1; border: 0; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    .nav-btn { width: 100%; text-align: left; background: transparent; color: #cbd5e1; border: 0; padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
     .nav-btn.active, .nav-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
-    .nav-section { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; padding: 12px 12px 4px; }
+    .nav-section { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; padding: 10px 12px 4px; }
 
     .content { padding: 24px 28px; max-width: 1040px; width: 100%; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+
+    /* Encart d'exigence en haut de chaque IHM */
+    .req-box {
+      background: var(--req-bg);
+      border-left: 4px solid var(--req-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .req-box strong { color: #0b2545; }
+    .req-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .req-code { font-family: Consolas, monospace; font-size: 12px; background: #fff; border: 1px solid var(--border); padding: 2px 6px; border-radius: 6px; }
+
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
     .service-tile { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: #f8fafc; cursor: pointer; transition: border-color 0.15s; }
     .service-tile:hover { border-color: var(--primary); }
-    .service-tile h3 { margin: 0 0 6px; font-size: 15px; }
+    .service-tile h3 { margin: 8px 0 4px; font-size: 15px; }
 
     label { display: block; font-size: 13px; font-weight: 600; margin-top: 12px; }
     input, select { width: 100%; padding: 10px 12px; margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
@@ -47,17 +63,27 @@
     .ko { background: var(--ko-bg); color: var(--ko-fg); }
     .warn { background: var(--warn-bg); color: var(--warn-fg); }
     .feedback { margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
   </style>
 </head>
 <body>
 
-  <!-- VUE 1 : AUTHENTIFICATION -->
+  <!-- VUE 1 : AUTHENTIFICATION (S3.1) -->
   <section id="view-login" class="auth-wrap">
     <form id="login-form" class="auth-card">
       <h1>Nexus Telecom</h1>
       <p class="muted">Authentification conseiller — Démo E2E Test Lead</p>
+
+      <div class="req-box" data-req="S3.1">
+        <strong>Exigence S3.1 · Authentification</strong>
+        <div>Connexion avec <code>agent.telecom</code> / <code>Demo2026!</code>.</div>
+        <div class="req-meta">
+          <span class="req-code">KO : ERR_AUTH_01</span>
+          <span class="req-code">@smoke @critique</span>
+        </div>
+      </div>
+
       <label for="login-user">Identifiant</label>
       <input id="login-user" type="text" value="agent.telecom" required />
       <label for="login-pass">Mot de passe</label>
@@ -97,16 +123,26 @@
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span class="badge warn" id="mep-pill">MEP : À VÉRIFIER</span>
           <button class="btn ghost sm" id="btn-toggle-incident">Simuler panne S2.4</button>
+          <button class="btn ghost sm" id="btn-toggle-flaky">Simuler flaky S1.2</button>
         </div>
       </div>
 
       <!-- ÉCRAN HUB -->
       <section id="route-hub" class="panel">
-        <h2 style="margin-top:0">Modules &amp; jeu de 4 clients de test</h2>
+        <div class="req-box" data-req="HUB">
+          <strong>Exigence Référentiel · 4 clients de test</strong>
+          <div><code>CLI-01</code>, <code>CLI-02</code>, <code>CLI-03</code> sont sains ; <code>CLI-04</code> a un impayé actif (bloque <code>S1.3</code>).</div>
+          <div class="req-meta">
+            <span class="req-code">Dépendance : S1.3 → S2.4</span>
+            <span class="req-code">3 modules · 9 services</span>
+          </div>
+        </div>
+
+        <h2 style="margin-top:0">Accès rapides</h2>
         <div class="grid-3">
-          <div class="service-tile" data-open="s32"><span class="badge ok">COMMUNS</span><h3>S3.2 Fiche &amp; ligne</h3><p class="muted">Nomenclature 06/07 (10 chiffres)</p></div>
-          <div class="service-tile" data-open="s13"><span class="badge ko">DÉPENDANCE</span><h3>S1.3 Activation SIM</h3><p class="muted">Dépend de S2.4 (contrôle impayés)</p></div>
-          <div class="service-tile" data-open="s24"><span class="badge warn">PIVOT</span><h3>S2.4 Solde &amp; impayés</h3><p class="muted">CLI-04 en défaut de paiement</p></div>
+          <div class="service-tile" data-open="s32"><span class="badge ok">COMMUNS</span><h3>S3.2 Fiche &amp; ligne</h3><p class="muted">06/07 + 8 chiffres · CLI-01..04</p></div>
+          <div class="service-tile" data-open="s13"><span class="badge ko">DÉPENDANCE</span><h3>S1.3 Activation SIM</h3><p class="muted">SIM-XXXX · Dépend de S2.4</p></div>
+          <div class="service-tile" data-open="s24"><span class="badge warn">PIVOT</span><h3>S2.4 Solde &amp; impayés</h3><p class="muted">CLI-04 KO · Incident 503</p></div>
         </div>
         <table>
           <thead><tr><th>ID</th><th>Client</th><th>Ligne</th><th>Statut facturation</th><th>Action</th></tr></thead>
@@ -116,8 +152,16 @@
 
       <!-- ÉCRAN S3.2 -->
       <section id="route-s32" class="panel hidden">
+        <div class="req-box" data-req="S3.2">
+          <strong>Exigence S3.2 · Fiche &amp; nomenclature ligne</strong>
+          <div>10 chiffres commençant par <code>06</code> ou <code>07</code>, présent dans le référentiel <code>CLI-01..04</code>.</div>
+          <div class="req-meta">
+            <span class="req-code">KO : ERR_NOMENCLATURE_LINE</span>
+            <span class="req-code">KO : ERR_CLIENT_NOT_FOUND</span>
+            <span class="req-code">@smoke @communs</span>
+          </div>
+        </div>
         <h2 style="margin-top:0">S3.2 — Recherche client &amp; nomenclature ligne</h2>
-        <p class="muted">Règle : 10 chiffres commençant par 06 ou 07, rattaché au référentiel.</p>
         <label for="s32-phone">Numéro de ligne</label>
         <input id="s32-phone" type="text" placeholder="ex: 0612345678" />
         <button class="btn" id="run-s32">Contrôler la ligne</button>
@@ -126,6 +170,15 @@
 
       <!-- ÉCRAN S2.4 -->
       <section id="route-s24" class="panel hidden">
+        <div class="req-box" data-req="S2.4">
+          <strong>Exigence S2.4 · Contrôle solde &amp; impayés (pivot)</strong>
+          <div>Client sans impayé (<code>CLI-01..03</code>) et mode incident <code>S2.4</code> désactivé.</div>
+          <div class="req-meta">
+            <span class="req-code">KO : ERR_IMPAYE_ACTIF</span>
+            <span class="req-code">KO : ERR_503_S24</span>
+            <span class="req-code">@smoke @critique</span>
+          </div>
+        </div>
         <h2 style="margin-top:0">S2.4 — Contrôle solde &amp; impayés</h2>
         <label for="s24-client">Client de test</label>
         <select id="s24-client"></select>
@@ -135,7 +188,16 @@
 
       <!-- ÉCRAN S1.3 -->
       <section id="route-s13" class="panel hidden">
-        <h2 style="margin-top:0">S1.3 — Activation ligne (dépend de S2.4)</h2>
+        <div class="req-box" data-req="S1.3">
+          <strong>Exigence S1.3 · Activation ligne (dépend de S2.4)</strong>
+          <div>Format <code>SIM-XXXX</code> + contrôle <code>S2.4</code> OK + client sans impayé.</div>
+          <div class="req-meta">
+            <span class="req-code">KO : ERR_SIM_FORMAT</span>
+            <span class="req-code">KO : ERR_DEP_S24_IMPAYE / _503</span>
+            <span class="req-code">@critique @e2e</span>
+          </div>
+        </div>
+        <h2 style="margin-top:0">S1.3 — Activation ligne</h2>
         <label for="s13-client">Client</label>
         <select id="s13-client"></select>
         <label for="s13-sim">Numéro SIM (format SIM-1234)</label>
@@ -144,8 +206,16 @@
         <div id="fb-s13" class="feedback hidden"></div>
       </section>
 
-      <!-- ÉCRANS S1.1, S1.2, S2.1, S2.2, S2.3 -->
+      <!-- ÉCRAN S1.1 -->
       <section id="route-s11" class="panel hidden">
+        <div class="req-box" data-req="S1.1">
+          <strong>Exigence S1.1 · Souscription</strong>
+          <div>Une offre (<code>5G 100Go</code> ou <code>Fibre Pro</code>) doit être sélectionnée.</div>
+          <div class="req-meta">
+            <span class="req-code">KO : ERR_OFFRE_MISSING</span>
+            <span class="req-code">@smoke @critique</span>
+          </div>
+        </div>
         <h2 style="margin-top:0">S1.1 — Souscription</h2>
         <label for="s11-offre">Offre</label>
         <select id="s11-offre"><option value="">-- Choisir --</option><option>5G 100Go</option><option>Fibre Pro</option></select>
@@ -153,7 +223,17 @@
         <div id="fb-s11" class="feedback hidden"></div>
       </section>
 
+      <!-- ÉCRAN S1.2 -->
       <section id="route-s12" class="panel hidden">
+        <div class="req-box" data-req="S1.2">
+          <strong>Exigence S1.2 · Portabilité RIO</strong>
+          <div>Code au format <code>RIO</code> + 6 chiffres (ex. <code>RIO123456</code>). Sensible au mode flaky en phase 3.</div>
+          <div class="req-meta">
+            <span class="req-code">KO : ERR_RIO_FORMAT</span>
+            <span class="req-code">WARN : ERR_RIO_TIMEOUT</span>
+            <span class="req-code">@regression @flaky</span>
+          </div>
+        </div>
         <h2 style="margin-top:0">S1.2 — Portabilité RIO</h2>
         <label for="s12-rio">Code RIO (RIO + 6 chiffres)</label>
         <input id="s12-rio" type="text" placeholder="RIO123456" />
@@ -161,22 +241,52 @@
         <div id="fb-s12" class="feedback hidden"></div>
       </section>
 
+      <!-- ÉCRAN S2.1 -->
       <section id="route-s21" class="panel hidden">
-        <h2 style="margin-top:0">S2.1 — Calcul prorata (1 à 30 jours)</h2>
+        <div class="req-box" data-req="S2.1">
+          <strong>Exigence S2.1 · Calcul prorata</strong>
+          <div>Nombre de jours entier compris entre <code>1</code> et <code>30</code>.</div>
+          <div class="req-meta">
+            <span class="req-code">KO : ERR_PRORATA_RANGE</span>
+            <span class="req-code">@facturation</span>
+          </div>
+        </div>
+        <h2 style="margin-top:0">S2.1 — Calcul prorata</h2>
+        <label for="s21-days">Nombre de jours (1 à 30)</label>
         <input id="s21-days" type="number" placeholder="15" />
         <button class="btn" id="run-s21">Calculer</button>
         <div id="fb-s21" class="feedback hidden"></div>
       </section>
 
+      <!-- ÉCRAN S2.2 -->
       <section id="route-s22" class="panel hidden">
+        <div class="req-box" data-req="S2.2">
+          <strong>Exigence S2.2 · Édition facture</strong>
+          <div>Une période de facturation (ex. <code>2026-12</code>) doit être sélectionnée.</div>
+          <div class="req-meta">
+            <span class="req-code">KO : ERR_PERIODE_INVALID</span>
+            <span class="req-code">@facturation</span>
+          </div>
+        </div>
         <h2 style="margin-top:0">S2.2 — Édition facture</h2>
+        <label for="s22-period">Période</label>
         <select id="s22-period"><option value="">-- Période --</option><option>2026-12</option><option>2027-01</option></select>
         <button class="btn" id="run-s22">Générer</button>
         <div id="fb-s22" class="feedback hidden"></div>
       </section>
 
+      <!-- ÉCRAN S2.3 -->
       <section id="route-s23" class="panel hidden">
+        <div class="req-box" data-req="S2.3">
+          <strong>Exigence S2.3 · Encaissement</strong>
+          <div>Montant strictement supérieur à <code>0</code>.</div>
+          <div class="req-meta">
+            <span class="req-code">KO : ERR_PAIEMENT_ZERO</span>
+            <span class="req-code">@critique @facturation</span>
+          </div>
+        </div>
         <h2 style="margin-top:0">S2.3 — Encaissement</h2>
+        <label for="s23-amount">Montant (€)</label>
         <input id="s23-amount" type="number" placeholder="25" />
         <button class="btn" id="run-s23">Encaisser</button>
         <div id="fb-s23" class="feedback hidden"></div>
@@ -186,17 +296,33 @@
 
   <script>
     const CLIENTS = [
-      { id: 'CLI-01', nom: 'Karim Benali', line: '0612345678', impaye: false },
-      { id: 'CLI-02', nom: 'Nadia Mansouri', line: '0661122334', impaye: false },
-      { id: 'CLI-03', nom: 'Marc Lefèvre', line: '0677889900', impaye: false },
-      { id: 'CLI-04', nom: 'Sonia Haddad', line: '0655443322', impaye: true }
+      { id: 'CLI-01', nom: 'Client A', line: '0612345678', impaye: false },
+      { id: 'CLI-02', nom: 'Client B', line: '0661122334', impaye: false },
+      { id: 'CLI-03', nom: 'Client C', line: '0677889900', impaye: false },
+      { id: 'CLI-04', nom: 'Client D', line: '0655443322', impaye: true }
     ];
     let incidentS24 = false;
+    let flakyS12 = false;
+    let s12Count = 0;
 
     const showFb = (id, type, msg) => {
       const el = document.getElementById(id);
       el.className = 'feedback ' + type;
       el.textContent = msg;
+    };
+
+    const refreshMepPill = () => {
+      const pill = document.getElementById('mep-pill');
+      if (incidentS24) {
+        pill.textContent = 'MEP : NO-GO (S2.4 KO)';
+        pill.className = 'badge ko';
+      } else if (flakyS12) {
+        pill.textContent = 'MEP : GO SOUS RÉSERVE (S1.2 FLAKY)';
+        pill.className = 'badge warn';
+      } else {
+        pill.textContent = 'MEP : À VÉRIFIER';
+        pill.className = 'badge warn';
+      }
     };
 
     const navigate = (route) => {
@@ -250,12 +376,15 @@
 
     document.getElementById('btn-toggle-incident').addEventListener('click', () => {
       incidentS24 = !incidentS24;
-      const pill = document.getElementById('mep-pill');
-      pill.textContent = incidentS24 ? 'MEP : NO-GO (S2.4 KO)' : 'MEP : À VÉRIFIER';
-      pill.className = 'badge ' + (incidentS24 ? 'ko' : 'warn');
+      refreshMepPill();
     });
 
-    // S3.2 : Nomenclature ligne (06/07 + 8 chiffres)
+    document.getElementById('btn-toggle-flaky').addEventListener('click', () => {
+      flakyS12 = !flakyS12;
+      s12Count = 0;
+      refreshMepPill();
+    });
+
     document.getElementById('run-s32').addEventListener('click', () => {
       const phone = document.getElementById('s32-phone').value.trim();
       if (!/^(06|07)\d{8}$/.test(phone)) {
@@ -266,7 +395,6 @@
       showFb('fb-s32', 'ok', `OK : ${client.id} (${client.nom}) — nomenclature valide.`);
     });
 
-    // S2.4 : Contrôle solde
     document.getElementById('run-s24').addEventListener('click', () => {
       if (incidentS24) return showFb('fb-s24', 'ko', 'ERR_503_S24 : Service facturation indisponible.');
       const c = CLIENTS.find(x => x.id === document.getElementById('s24-client').value);
@@ -275,7 +403,6 @@
         : showFb('fb-s24', 'ok', `OK : ${c.id} (${c.nom}) sans impayé.`);
     });
 
-    // S1.3 : Activation ligne (dépend de S2.4)
     document.getElementById('run-s13').addEventListener('click', () => {
       const sim = document.getElementById('s13-sim').value.trim();
       const c = CLIENTS.find(x => x.id === document.getElementById('s13-client').value);
@@ -289,18 +416,29 @@
       const v = document.getElementById('s11-offre').value;
       showFb('fb-s11', v ? 'ok' : 'ko', v ? `OK : Offre ${v} sélectionnée.` : 'ERR_OFFRE_MISSING : Choisir une offre.');
     });
+
     document.getElementById('run-s12').addEventListener('click', () => {
       const v = document.getElementById('s12-rio').value.trim();
-      showFb('fb-s12', /^RIO\d{6}$/.test(v) ? 'ok' : 'ko', /^RIO\d{6}$/.test(v) ? `OK : RIO ${v} valide.` : 'ERR_RIO_FORMAT : Attendu RIOXXXXXX.');
+      if (!/^RIO\d{6}$/.test(v)) return showFb('fb-s12', 'ko', 'ERR_RIO_FORMAT : Attendu RIOXXXXXX.');
+      if (flakyS12) {
+        s12Count += 1;
+        if (s12Count % 2 === 1) {
+          return showFb('fb-s12', 'warn', `ERR_RIO_TIMEOUT : Instabilité temporaire sur ${v} (essai #${s12Count}).`);
+        }
+      }
+      showFb('fb-s12', 'ok', `OK : RIO ${v} valide.`);
     });
+
     document.getElementById('run-s21').addEventListener('click', () => {
       const n = Number(document.getElementById('s21-days').value);
       showFb('fb-s21', n >= 1 && n <= 30 ? 'ok' : 'ko', n >= 1 && n <= 30 ? `OK : Prorata ${n} €.` : 'ERR_PRORATA_RANGE : 1 à 30 jours.');
     });
+
     document.getElementById('run-s22').addEventListener('click', () => {
       const v = document.getElementById('s22-period').value;
       showFb('fb-s22', v ? 'ok' : 'ko', v ? `OK : Facture ${v} générée.` : 'ERR_PERIODE_INVALID : Choisir une période.');
     });
+
     document.getElementById('run-s23').addEventListener('click', () => {
       const n = Number(document.getElementById('s23-amount').value);
       showFb('fb-s23', n > 0 ? 'ok' : 'ko', n > 0 ? `OK : Encaissement ${n} €.` : 'ERR_PAIEMENT_ZERO : Montant > 0 requis.');
